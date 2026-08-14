@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUM GOP 学习程序 - 信息学本科第一学期</title>
+<style>
+  :root{
+    --tum-blue:#0065bd;
+    --tum-blue-dark:#003359;
+    --tum-blue-light:#e6f1fa;
+    --green:#2e7d32;
+    --red:#c62828;
+    --gray-bg:#f5f7fa;
+    --border:#dfe4ea;
+    --text:#22282f;
+    --text-light:#5a6472;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--gray-bg);
+    color:var(--text);
+  }
+  .app{
+    display:flex;
+    min-height:100vh;
+  }
+  /* Sidebar */
+  .sidebar{
+    width:300px;
+    flex-shrink:0;
+    background:var(--tum-blue-dark);
+    color:#fff;
+    padding:20px 0;
+    overflow-y:auto;
+    height:100vh;
+    position:sticky;
+    top:0;
+  }
+  .sidebar h1{
+    font-size:18px;
+    margin:0 20px 4px;
+  }
+  .sidebar .subtitle{
+    margin:0 20px 20px;
+    font-size:12px;
+    color:#a9c6e0;
+  }
+  .overall-progress{
+    margin:0 20px 20px;
+    background:rgba(255,255,255,0.08);
+    border-radius:8px;
+    padding:12px;
+  }
+  .overall-progress .label{
+    font-size:12px;
+    color:#cfe1f2;
+    margin-bottom:6px;
+    display:flex;
+    justify-content:space-between;
+  }
+  .bar-track{
+    background:rgba(255,255,255,0.15);
+    border-radius:6px;
+    height:8px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    background:#4fc3f7;
+    height:100%;
+    border-radius:6px;
+    transition:width .3s ease;
+  }
+  .subject-group{
+    margin-bottom:8px;
+  }
+  .subject-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 20px;
+    cursor:pointer;
+    font-weight:600;
+    font-size:14px;
+    border-left:3px solid transparent;
+  }
+  .subject-header:hover{
+    background:rgba(255,255,255,0.06);
+  }
+  .subject-header.active{
+    background:rgba(255,255,255,0.1);
+    border-left:3px solid #4fc3f7;
+  }
+  .subject-progress-mini{
+    font-size:11px;
+    color:#a9c6e0;
+    font-weight:400;
+  }
+  .topic-list{
+    display:none;
+  }
+  .topic-list.open{
+    display:block;
+  }
+  .topic-item{
+    padding:9px 20px 9px 34px;
+    font-size:13px;
+    cursor:pointer;
+    color:#cfe1f2;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-left:3px solid transparent;
+  }
+  .topic-item:hover{
+    background:rgba(255,255,255,0.06);
+  }
+  .topic-item.current{
+    background:rgba(79,195,247,0.15);
+    color:#fff;
+    border-left:3px solid #4fc3f7;
+  }
+  .check{
+    width:16px;
+    height:16px;
+    border-radius:50%;
+    border:1.5px solid #6f93b3;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:10px;
+  }
+  .check.done{
+    background:#4fc3f7;
+    border-color:#4fc3f7;
+    color:var(--tum-blue-dark);
+  }
+  /* Main content */
+  .main{
+    flex:1;
+    padding:36px 48px;
+    max-width:860px;
+  }
+  .breadcrumb{
+    font-size:13px;
+    color:var(--text-light);
+    margin-bottom:6px;
+  }
+  .topic-title{
+    font-size:26px;
+    margin:0 0 2px;
+    color:var(--tum-blue-dark);
+  }
+  .topic-title-de{
+    font-size:14px;
+    color:var(--text-light);
+    font-style:italic;
+    margin-bottom:24px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:24px 28px;
+    margin-bottom:20px;
+    line-height:1.75;
+    font-size:15px;
+  }
+  .card h3{
+    margin-top:0;
+    font-size:15px;
+    color:var(--tum-blue);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+  }
+  .card p{margin:0 0 12px;}
+  .card ul{margin:0 0 12px;padding-left:20px;}
+  .card li{margin-bottom:6px;}
+  code, .code{
+    background:#eef2f7;
+    border-radius:4px;
+    padding:2px 6px;
+    font-family:"Consolas","Menlo",monospace;
+    font-size:13.5px;
+    color:#c7254e;
+  }
+  pre{
+    background:#1e2530;
+    color:#dbe6f0;
+    padding:14px 16px;
+    border-radius:8px;
+    overflow-x:auto;
+    font-size:13.5px;
+    line-height:1.6;
+  }
+  pre code{
+    background:none;
+    color:inherit;
+    padding:0;
+  }
+  .quiz-card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:22px 28px;
+    margin-bottom:16px;
+  }
+  .quiz-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:12px;
+    gap:12px;
+  }
+  .quiz-q{
+    font-size:15px;
+    font-weight:600;
+    line-height:1.7;
+  }
+  .quiz-num{
+    color:var(--tum-blue);
+    margin-right:6px;
+  }
+  .points-badge{
+    flex-shrink:0;
+    background:var(--tum-blue-light);
+    color:var(--tum-blue);
+    font-size:12px;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:12px;
+    white-space:nowrap;
+  }
+  .answer-area{
+    width:100%;
+    min-height:110px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:12px 14px;
+    font-family:"Consolas","Menlo",monospace;
+    font-size:13.5px;
+    line-height:1.6;
+    resize:vertical;
+    box-sizing:border-box;
+    color:var(--text);
+  }
+  .answer-area:focus{
+    outline:none;
+    border-color:var(--tum-blue);
+  }
+  .quiz-actions{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:10px;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .assess-btns{
+    display:flex;
+    gap:8px;
+  }
+  .assess-btn{
+    border:1.5px solid var(--border);
+    background:#fff;
+    padding:7px 14px;
+    border-radius:8px;
+    font-size:13px;
+    cursor:pointer;
+    font-weight:600;
+    color:var(--text-light);
+  }
+  .assess-btn.master{color:var(--green);border-color:var(--border);}
+  .assess-btn.master.active{background:#e8f5e9;border-color:var(--green);}
+  .assess-btn.review{color:var(--red);border-color:var(--border);}
+  .assess-btn.review.active{background:#fdecea;border-color:var(--red);}
+  .solution-box{
+    margin-top:14px;
+    padding:16px 18px;
+    border-radius:8px;
+    background:#f7faf7;
+    border:1px solid #cfe8d1;
+    font-size:13.5px;
+    line-height:1.75;
+    display:none;
+  }
+  .solution-box.show{display:block;}
+  .solution-box .sol-label{
+    font-size:12px;
+    font-weight:700;
+    color:var(--green);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    margin-bottom:8px;
+  }
+  .solution-box pre{margin:8px 0;}
+  .solution-box code{background:#e2ede2;}
+  .btn{
+    background:var(--tum-blue);
+    color:#fff;
+    border:none;
+    padding:10px 20px;
+    border-radius:8px;
+    font-size:14px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .btn:hover{background:var(--tum-blue-dark);}
+  .btn:disabled{background:#b7c4d1;cursor:default;}
+  .btn.secondary{
+    background:#fff;
+    color:var(--tum-blue);
+    border:1.5px solid var(--tum-blue);
+  }
+  .btn.secondary:hover{background:var(--tum-blue-light);}
+  .footer-nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:24px;
+    padding-top:16px;
+  }
+  .quiz-score{
+    font-size:13px;
+    color:var(--text-light);
+  }
+  .mark-done-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:6px;
+  }
+  .welcome{
+    text-align:center;
+    padding:80px 20px;
+  }
+  .welcome h2{color:var(--tum-blue-dark);}
+  .subj-badge{
+    display:inline-block;
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:10px;
+    background:var(--tum-blue-light);
+    color:var(--tum-blue);
+    margin-bottom:10px;
+    font-weight:600;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <h1>TUM GOP 学习程序</h1>
+    <div class="subtitle">信息学本科 · 第一学期基础与定向考试</div>
+    <div class="overall-progress">
+      <div class="label"><span>总进度</span><span id="overallPct">0%</span></div>
+      <div class="bar-track"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+    </div>
+    <div id="subjectList"></div>
+  </div>
+  <div class="main" id="main"></div>
+</div>
+
+<script>
+/* ========================= 数据：三门课的知识点与练习题 ========================= */
+const SUBJECTS = [
+{
+  id:"prog",
+  name:"编程导论",
+  nameDe:"Einführung in die Informatik und das Programmieren",
+  topics:[
+    {
+      id:"prog-1", title:"变量与数据类型", titleDe:"Variablen & Datentypen",
+      content:`
+        <p>Java 是一门<b>强类型语言</b>（strongly typed）：每个变量在使用前必须声明类型，编译器会在编译期检查类型是否匹配，类型一旦确定不能随意改变。这跟 Python、JavaScript 这类"弱类型/动态类型"语言不同——好处是很多错误在编译阶段就能被发现，而不用等到运行时才报错。</p>
+        <p>基本数据类型（primitive types）一共只有8个，分四大类：</p>
+        <table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px;">
+          <tr style="background:var(--tum-blue-light);"><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">类别</th><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">类型</th><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">位数</th><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">取值范围</th></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);" rowspan="4">整数</td><td style="padding:6px 8px;border:1px solid var(--border);"><code>byte</code></td><td style="padding:6px 8px;border:1px solid var(--border);">8位</td><td style="padding:6px 8px;border:1px solid var(--border);">-128 ~ 127</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);"><code>short</code></td><td style="padding:6px 8px;border:1px solid var(--border);">16位</td><td style="padding:6px 8px;border:1px solid var(--border);">-32768 ~ 32767</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);"><code>int</code></td><td style="padding:6px 8px;border:1px solid var(--border);">32位</td><td style="padding:6px 8px;border:1px solid var(--border);">约 -21亿 ~ 21亿</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);"><code>long</code></td><td style="padding:6px 8px;border:1px solid var(--border);">64位</td><td style="padding:6px 8px;border:1px solid var(--border);">约 ±9.2×10¹⁸</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);" rowspan="2">浮点</td><td style="padding:6px 8px;border:1px solid var(--border);"><code>float</code></td><td style="padding:6px 8px;border:1px solid var(--border);">32位</td><td style="padding:6px 8px;border:1px solid var(--border);">约7位有效数字</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);"><code>double</code></td><td style="padding:6px 8px;border:1px solid var(--border);">64位</td><td style="padding:6px 8px;border:1px solid var(--border);">约15位有效数字</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);">字符</td><td style="padding:6px 8px;border:1px solid var(--border);"><code>char</code></td><td style="padding:6px 8px;border:1px solid var(--border);">16位</td><td style="padding:6px 8px;border:1px solid var(--border);">单个Unicode字符，无符号</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);">布尔</td><td style="padding:6px 8px;border:1px solid var(--border);"><code>boolean</code></td><td style="padding:6px 8px;border:1px solid var(--border);">-</td><td style="padding:6px 8px;border:1px solid var(--border);">只能是 true / false</td></tr>
+        </table>
+        <p>变量声明格式：<code>类型 变量名 = 初始值;</code></p>
+        <pre><code>int alter = 20;
+double preis = 9.99;
+char zeichen = 'A';
+boolean istWahr = true;
+long grosseZahl = 10000000000L;  // 超过int范围要加L后缀</code></pre>
+        <p>除了8种基本类型外，其余都是<b>引用类型</b>（reference types，如 <code>String</code>、数组、任意自定义类的对象）。二者的核心区别：基本类型变量直接存储值本身；引用类型变量存储的是一个指向堆内存中对象的"地址/引用"。这个区别会在后面学方法参数传递、对象比较（<code>==</code> vs <code>.equals()</code>）时非常关键。</p>
+        <h3 style="margin-top:18px;">类型转换（Typumwandlung）</h3>
+        <p><b>自动类型提升（widening，隐式）</b>：从"表示范围小"的类型转到"表示范围大"的类型，Java自动完成，不会丢失信息，例如 <code>int → long → float → double</code>。</p>
+        <p><b>强制类型转换（narrowing，显式）</b>：从"范围大"转到"范围小"，必须手动加类型前缀，且可能丢失精度或数据：</p>
+        <pre><code>double d = 9.99;
+int i = (int) d;      // i = 9，小数部分被直接截断（不是四舍五入！）
+int big = 130;
+byte b = (byte) big;  // 130超出byte范围(-128~127)，发生"溢出"，结果是一个意想不到的负数</code></pre>
+        <h3 style="margin-top:18px;">常见易错点</h3>
+        <ul>
+          <li><b>局部变量不会自动初始化</b>：类的成员变量有默认值(数值型默认0，boolean默认false，引用类型默认null)，但方法内的局部变量必须手动赋初值，否则编译器直接报错"变量可能未初始化"。</li>
+          <li><b>(int) 强制转换是截断，不是四舍五入</b>：<code>(int) 9.99</code> 结果是 <code>9</code> 而不是 <code>10</code>。</li>
+          <li><b>char 参与算术运算会被当成整数</b>：<code>'A' + 1</code> 结果是整数 <code>66</code>（'A'的Unicode码是65），如果想要字符结果需要再强转回char：<code>(char)('A' + 1)</code> 得到 <code>'B'</code>。</li>
+          <li><b>浮点数不要直接用 == 比较</b>：由于二进制浮点数表示存在精度误差，<code>0.1 + 0.2 == 0.3</code> 在很多语言（包括Java用float/double时）实际是 <code>false</code>。</li>
+        </ul>
+      `,
+      examProblems:[
+        {points:5, question:`分析以下Java代码段，写出标注处每个表达式的值，并说明理由（不要求写代码，只要求值和简短推导）：
+<pre><code>(a) byte b = (byte) 130;
+(b) double d = 7 / 2;
+(c) char c = (char) ('a' + 2);
+(d) int x;
+    System.out.println(x);   // 这行能通过编译吗？</code></pre>`,
+        solution:`
+<p><b>(a)</b> b = <code>-126</code>。130的二进制是 <code>1000 0010</code>，byte只有8位，直接截断保留这8位；按补码解读最高位是1(负数)，取反加1得 <code>0111 1110</code> = 126，所以原码表示 -126。</p>
+<p><b>(b)</b> d = <code>3.0</code>（不是3.5！）。<code>7</code>和<code>2</code>都是int，先按整数除法计算 <code>7/2=3</code>，得到int类型的3，赋值给double时才发生widening转换成3.0——转换发生在除法运算<b>之后</b>。</p>
+<p><b>(c)</b> c = <code>'c'</code>。'a'的Unicode码是97，char参与+运算会被当作int处理，97+2=99，99对应字符'c'，最后强转回char。</p>
+<p><b>(d)</b> <b>不能</b>通过编译。局部变量x没有被初始化就直接使用，Java编译器会报错"variable x might not have been initialized"——这跟成员变量不同，成员变量有默认值，局部变量没有。</p>`},
+        {points:4, question:`简述Java中"自动类型提升(widening)"与"强制类型转换(narrowing)"的区别，并各举一个会导致数据丢失/意外结果的例子。`,
+        solution:`
+<p><b>自动类型提升</b>：编译器在需要时自动完成，方向是从"表示范围小"到"表示范围大"的类型（如int→long→double），不需要显式转换符，且不会丢失数值信息。</p>
+<p><b>强制类型转换</b>：必须由程序员显式写出目标类型，方向是从"范围大"到"范围小"，可能丢失精度或数据。</p>
+<p>例子：<code>int i = (int) 9.99;</code> 结果i=9，丢失了小数部分（不是四舍五入）；<code>byte b = (byte) 200;</code> 200超出byte范围(-128~127)，转换后会得到一个错误的负数（-56），这是溢出导致的意外结果。</p>`}
+      ]
+    },
+    {
+      id:"prog-2", title:"运算符与表达式", titleDe:"Operatoren & Ausdrücke",
+      content:`
+        <p>常见运算符类别：</p>
+        <ul>
+          <li><b>算术运算符</b>：<code>+ - * / %</code>（<code>%</code> 是取模/余数运算）</li>
+          <li><b>比较运算符</b>：<code>== != &lt; &gt; &lt;= &gt;=</code></li>
+          <li><b>逻辑运算符</b>：<code>&& || !</code>（短路求值），以及不短路的 <code>& |</code></li>
+          <li><b>赋值运算符</b>：<code>= += -= *= /= %=</code></li>
+          <li><b>自增自减</b>：<code>++ --</code>（前缀/后缀语义不同）</li>
+          <li><b>位运算符</b>：<code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code>（按二进制位操作，后面架构课会详细讲）</li>
+        </ul>
+        <h3 style="margin-top:18px;">整数除法与取模</h3>
+        <p>两个 int 相除：<code>7 / 2</code> 结果是 <code>3</code>（直接截断小数部分，不四舍五入），如果想要浮点结果，至少要有一个操作数是浮点型：<code>7.0 / 2</code> 或 <code>7 / 2.0</code> 才会得到 <code>3.5</code>。</p>
+        <p>取模 <code>%</code> 在Java中，结果的符号跟<b>被除数（左操作数）</b>一致，这一点和数学上的模运算定义不完全相同，容易踩坑：</p>
+        <pre><code>7 % 3   =  1
+-7 % 3  = -1   // 符号跟-7一致，不是2
+7 % -3  =  1   // 符号跟7一致
+-7 % -3 = -1</code></pre>
+        <h3 style="margin-top:18px;">短路求值（Kurzschlussauswertung）</h3>
+        <p><code>&&</code> 和 <code>||</code> 是"短路"的：<code>a && b</code> 中如果 <code>a</code> 为 false，<code>b</code> 根本不会被求值（因为无论b是什么，结果都必然是false）；同理 <code>a || b</code> 中如果 <code>a</code> 为true，<code>b</code>也不会被求值。这在实际编程中非常重要，例如防止空指针异常：</p>
+        <pre><code>String x = null;
+if (x != null && x.length() > 0) { ... }
+// 如果x是null，x != null 为false，&&短路，x.length()根本不会执行，
+// 否则会抛出NullPointerException！</code></pre>
+        <p>对应还有不短路的位逻辑运算符 <code>&</code> 和 <code>|</code>：即使左边已经能确定结果，右边表达式也一定会被求值。一般情况下优先使用短路版本 <code>&&</code>/<code>||</code>。</p>
+        <h3 style="margin-top:18px;">前缀与后缀自增自减</h3>
+        <p>前缀 <code>++i</code>：先把i加1，然后<b>返回加1后的新值</b>用于表达式。后缀 <code>i++</code>：先<b>返回i当前的旧值</b>用于表达式，然后再把i加1。这两者只有在自增操作和"使用值"同时出现在同一表达式时才有区别，单独一行 <code>i++;</code> 和 <code>++i;</code> 效果完全一样。</p>
+        <h3 style="margin-top:18px;">易错点</h3>
+        <ul>
+          <li>不要把 <code>=</code>（赋值）和 <code>==</code>（比较相等）搞混，<code>if (a = 5)</code> 在Java中如果a不是boolean类型会直接编译报错（这点比C语言安全）。</li>
+          <li>比较两个 <code>Integer</code> 对象（引用类型的包装类）用 <code>==</code> 可能得到意外结果（比较的是引用地址而非数值），应该用 <code>.equals()</code> 或直接用基本类型 <code>int</code>。</li>
+        </ul>
+      `,
+      examProblems:[
+        {points:6, question:`计算下列表达式的值，写出完整推导过程：
+<pre><code>(a) -17 % 5
+(b) int i = 3;
+    boolean r = (i < 5) || (i++ > 10);
+    // 求 r 的值，以及这两行之后 i 的值
+(c) int a = 2, b = 3;
+    int c = a++ * ++b;
+    // 求 c 的值，以及之后 a、b 的值</code></pre>`,
+        solution:`
+<p><b>(a)</b> <code>-2</code>。Java中 <code>%</code> 结果符号跟被除数(左操作数)一致：-17 = -3×5 + (-2)，所以 -17%5 = -2（不是数学上常见的3）。</p>
+<p><b>(b)</b> <code>r = true</code>，之后 <code>i</code> 仍然是 <code>3</code>。因为 <code>i<5</code>（3<5）已经是true，<code>||</code>发生短路，右边 <code>i++</code> 根本不会被求值，所以i不会自增。</p>
+<p><b>(c)</b> <code>c = 8</code>，之后 <code>a=3, b=4</code>。<code>a++</code>是后缀，先返回a当前值2用于乘法运算，然后a才变成3；<code>++b</code>是前缀，先让b自增到4，再返回4用于乘法；所以 <code>c = 2 × 4 = 8</code>。</p>`},
+        {points:3, question:`解释为什么在判断字符串是否非空时，推荐写 <code>if (x != null && x.length() > 0)</code> 而不是 <code>if (x.length() > 0 && x != null)</code>？`,
+        solution:`
+<p>因为 <code>&&</code> 是从左到右短路求值的。第一种写法中，如果x是null，<code>x != null</code> 先被判断为false，&&立即短路，右边的 <code>x.length()</code> 根本不会执行，程序安全跳过。</p>
+<p>第二种写法顺序反了：会先执行 <code>x.length()</code>，如果此时x是null，会立刻抛出 <code>NullPointerException</code> 导致程序崩溃，根本不会执行到后面的null检查。所以判空条件必须放在短路运算符的<b>左边</b>。</p>`}
+      ]
+    },
+    {
+      id:"prog-3", title:"条件语句", titleDe:"Kontrollstrukturen: if / switch",
+      content:`
+        <p><code>if-else</code> 用于分支逻辑，条件表达式必须是 <code>boolean</code> 类型（Java不允许用整数当条件，这点跟C不同）：</p>
+        <pre><code>if (note <= 1.5) {
+    System.out.println("Sehr gut");
+} else if (note <= 4.0) {
+    System.out.println("Bestanden");
+} else {
+    System.out.println("Nicht bestanden");
+}</code></pre>
+        <p>执行顺序是<b>从上到下依次判断</b>：一旦某个条件为true，只执行对应分支，后面所有 <code>else if</code> 都会被跳过——不会继续判断。所以条件的书写顺序很重要，比如上面例子里如果把 <code>note &lt;= 4.0</code> 放在最前面，那 <code>note &lt;= 1.5</code> 的情况也会被4.0这条命中，永远走不到"Sehr gut"分支。</p>
+        <h3 style="margin-top:18px;">switch 语句</h3>
+        <p><code>switch</code> 语句适合"一个变量对多个固定值做精确匹配"的场景，只能用于 <code>byte/short/int/char</code>、对应的包装类、<code>String</code>（Java 7+）和枚举类型，不能用于 <code>boolean</code> 或浮点数。注意 <code>case</code> 后忘记写 <code>break</code> 会"穿透"（fall-through）继续执行下一个case的代码，直到遇到break或switch结束：</p>
+        <pre><code>switch (tag) {
+    case 6:
+    case 7:                          // case 6 和 7 共用同一段代码（利用fall-through）
+        System.out.println("Wochenende");
+        break;
+    default:                          // 都不匹配时执行，可以放在任意位置
+        System.out.println("Werktag");
+}</code></pre>
+        <p>如果每个case都忘记写break，会发生什么？例如 <code>tag=5</code> 时如果没有任何break，程序会从匹配的case开始，一路往下把后面所有case（包括default）的代码全部执行一遍，这是初学者最容易犯的错误之一。</p>
+        <h3 style="margin-top:18px;">三元运算符</h3>
+        <p><code>条件 ? 值1 : 值2</code> 是 if-else 的简写表达式形式（注意它是"表达式"，有返回值，可以直接赋值或嵌套在其他表达式中），例如 <code>int max = (a > b) ? a : b;</code>。也可以嵌套使用，但嵌套太深会严重降低可读性：</p>
+        <pre><code>String note = (score >= 90) ? "优" : (score >= 60) ? "及格" : "不及格";</code></pre>
+        <h3 style="margin-top:18px;">易错点</h3>
+        <ul>
+          <li>悬挂 else（dangling else）问题：<code>else</code> 总是匹配离它<b>最近的、尚未匹配的</b> <code>if</code>，如果嵌套if忘记加大括号，容易匹配错对象，养成总是加大括号的习惯可以避免。</li>
+          <li>switch的case标签必须是<b>编译期常量</b>（比如字面量或final常量），不能是变量。</li>
+        </ul>
+      `,
+      examProblems:[
+        {points:6, question:`写一个完整的Java方法 <code>String note(int score)</code>：输入0-100的整数分数，按以下规则返回等级字符串：≥90返回"A"，[80,90)返回"B"，[70,80)返回"C"，[60,70)返回"D"，否则返回"F"。要求用if-else if链实现，并简要说明为什么分支的判断顺序不能颠倒（比如不能先判断score≥60）。`,
+        solution:`
+<pre><code>public static String note(int score) {
+    if (score >= 90) return "A";
+    else if (score >= 80) return "B";
+    else if (score >= 70) return "C";
+    else if (score >= 60) return "D";
+    else return "F";
+}</code></pre>
+<p>顺序不能颠倒：如果把 <code>score >= 60</code> 放在最前面判断，那么所有≥90、≥80、≥70的分数也都满足≥60这个条件，会被这条分支提前"截获"，永远走不到后面更精确的判断，导致所有及格分数都被错误地判为"D"。必须把最严格(数值最大)的条件放在最前面，从上到下依次收窄范围。</p>`},
+        {points:5, question:`用 <code>switch</code> 语句写一个方法，输入1-7的整数(代表周一到周日)，返回"工作日"(周一到周五)或"周末"(周六、周日)。要求利用case穿透(fall-through)特性使代码尽量简洁，不要用多个if。`,
+        solution:`
+<pre><code>public static String dayType(int day) {
+    switch (day) {
+        case 6:
+        case 7:
+            return "周末";
+        default:
+            return "工作日";
+    }
+}</code></pre>
+<p>这里巧妙利用了fall-through：case 6没有break也没有return，会直接"穿透"执行case 7的代码，所以6和7共用同一段返回逻辑；由于用了return直接结束方法，也不需要显式写break。default处理剩下的1-5。</p>`}
+      ]
+    },
+    {
+      id:"prog-4", title:"循环", titleDe:"Schleifen: for / while / do-while",
+      content:`
+        <p>三种循环结构，它们本质上等价（任何一种都能改写成另一种），区别只在于适用场景和可读性：</p>
+        <pre><code>// for: 已知循环次数，把"初始化;条件;步进"写在一行，最紧凑
+for (int i = 0; i < 10; i++) { ... }
+
+// while: 先判断条件再执行，条件一开始就为false的话，循环体可能一次都不执行
+while (n > 0) { n--; }
+
+// do-while: 先执行一次循环体，再判断条件——循环体保证至少执行一次
+do { n--; } while (n > 0);</code></pre>
+        <p>for 循环的三个部分（初始化、条件、步进）都是可选的，<code>for(;;)</code> 表示一个无限循环，等价于 <code>while(true)</code>。for循环圆括号里声明的循环变量（如上面的 <code>i</code>）作用域仅限于循环体内部，出了循环就不能再访问。</p>
+        <h3 style="margin-top:18px;">break 与 continue</h3>
+        <p><code>break</code> 立即终止并跳出<b>整个</b>循环，程序继续执行循环之后的语句；<code>continue</code> 只是跳过<b>本次</b>循环剩余的代码，直接进入下一次迭代的条件判断（对于for循环，会先执行步进语句 <code>i++</code>，再判断条件）。两者都可以配合"标签（label）"用于跳出多层嵌套循环：</p>
+        <pre><code>outer:
+for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 5; j++) {
+        if (j == 2) continue outer; // 跳到外层循环的下一次迭代，而不只是内层
+        if (i == 3) break outer;    // 直接跳出外层循环
+    }
+}</code></pre>
+        <h3 style="margin-top:18px;">嵌套循环</h3>
+        <p>嵌套循环常用于二维遍历，例如打印矩阵或处理二维数组，外层循环走一次，内层循环要完整走完一整圈：</p>
+        <pre><code>for (int i = 0; i < rows; i++) {      // 外层：遍历每一行
+    for (int j = 0; j < cols; j++) {  // 内层：遍历该行的每一列
+        System.out.print(matrix[i][j] + " ");
+    }
+    System.out.println();
+}
+// 时间复杂度是 O(rows × cols)，这是分析嵌套循环效率的基本方法</code></pre>
+        <h3 style="margin-top:18px;">易错点</h3>
+        <ul>
+          <li><b>循环条件写错方向导致死循环</b>：比如想让i从10递减到0却写成 <code>for(int i=10; i<0; i--)</code>，条件一开始就是false，循环体一次都不执行；或者忘记写步进语句导致条件永远为true，程序卡死。</li>
+          <li><b>for循环边界的经典"差一错误"（off-by-one）</b>：想遍历长度为n的数组，应该用 <code>i < n</code> 而不是 <code>i <= n</code>，否则最后一次会越界访问 <code>a[n]</code>。</li>
+          <li>continue 不会跳出循环，只是跳到下一次迭代——很多初学者误以为continue和break是一回事。</li>
+        </ul>
+      `,
+      examProblems:[
+        {points:6, question:`写一个方法 <code>boolean isPrime(int n)</code>：判断n(n>1)是否为素数。要求用循环实现，并且只需要检查到 <code>√n</code> 即可（不用检查到n），以提高效率。写完代码后，手动trace <code>isPrime(9)</code> 的完整执行过程。`,
+        solution:`
+<pre><code>public static boolean isPrime(int n) {
+    for (int i = 2; i * i <= n; i++) {
+        if (n % i == 0) return false;
+    }
+    return true;
+}</code></pre>
+<p>只需检查到√n的原因：如果n=a×b且a≤b，那么a必然≤√n——换句话说，如果n有大于√n的因子，必然还有一个小于√n的对应因子，所以只要√n以内没找到因子，就能确定n是素数。</p>
+<p><b>trace isPrime(9)：</b></p>
+<pre>i=2: i*i=4 <= 9成立, 9%2=1≠0, 不return, i++变3
+i=3: i*i=9 <= 9成立, 9%3=0, 满足条件, return false
+最终结果: false（9不是素数，因为9=3×3）</pre>`},
+        {points:4, question:`以下代码会输出多少个数字？分别是哪些？写出完整推导：
+<pre><code>for (int i = 0; i < 5; i++) {
+    if (i == 3) continue;
+    System.out.print(i);
+}</code></pre>
+再问：如果把 <code>continue</code> 换成 <code>break</code>，输出会变成什么？`,
+        solution:`
+<p><b>原代码(continue版)：</b>i依次取0,1,2,3,4。只有i==3这一次被continue跳过(不打印，但循环继续)，其余都打印，所以输出是 <code>0124</code>，共4个数字。</p>
+<p><b>换成break版：</b>i取0,1,2时正常打印(输出012)，i==3时break立即终止整个循环，后面i=4不会再执行。所以输出是 <code>012</code>，共3个数字——break和continue的关键区别就在于break是彻底终止循环，continue只是跳过本次。</p>`}
+      ]
+    },
+    {
+      id:"prog-5", title:"数组", titleDe:"Arrays",
+      content:`
+        <p>数组（Array）是固定长度、同类型元素的连续集合，在 Java 中是<b>引用类型</b>（存储在堆内存中），下标从 0 开始，最大合法下标是 <code>长度-1</code>：</p>
+        <pre><code>int[] zahlen = new int[5];       // 长度5，默认值全为0
+int[] werte = {1, 2, 3, 4, 5};   // 字面量直接初始化
+zahlen[0] = 10;
+int laenge = zahlen.length;      // 注意length是属性(field)不是方法，不带括号</code></pre>
+        <p>数组一旦用 <code>new</code> 创建，长度就<b>永久固定</b>，不能再增删元素——这是数组和 <code>ArrayList</code> 最本质的区别。因为数组在内存中是一整块连续空间，长度必须提前确定才能分配。</p>
+        <h3 style="margin-top:18px;">遍历数组的两种方式</h3>
+        <pre><code>// 普通for循环：能拿到下标，可以修改元素
+for (int i = 0; i < zahlen.length; i++) {
+    zahlen[i] = zahlen[i] * 2;
+}
+
+// 增强for循环 (for-each)：更简洁，但拿不到下标，也不能替换元素本身
+for (int z : zahlen) {
+    System.out.println(z);
+}</code></pre>
+        <h3 style="margin-top:18px;">二维数组</h3>
+        <p>二维数组本质是"数组的数组"（an array of arrays）：外层数组的每个元素本身又是一个（可以长度不同的）一维数组，这一点跟很多语言的"矩形二维数组"不完全一样：</p>
+        <pre><code>int[][] matrix = new int[3][4];   // 3行4列的规则矩阵
+matrix[1][2] = 7;                 // 第2行第3列(下标从0开始)
+
+int[][] jagged = new int[3][];    // "锯齿数组"：每行长度可以不同
+jagged[0] = new int[]{1,2};
+jagged[1] = new int[]{1,2,3,4};</code></pre>
+        <h3 style="margin-top:18px;">易错点</h3>
+        <ul>
+          <li><b>数组越界</b>：访问 <code>zahlen[5]</code>（长度为5的数组最大下标是4）会在<b>运行时</b>抛出 <code>ArrayIndexOutOfBoundsException</code>——注意这是运行时异常，编译不会报错。</li>
+          <li><b>数组是引用类型</b>：把一个数组赋值给另一个变量，如 <code>int[] b = a;</code>，两个变量指向<b>同一块</b>内存，改b等于改a，这跟基本类型的拷贝赋值行为完全不同。如果想要真正复制一份独立的数组，要用 <code>Arrays.copyOf(a, a.length)</code> 或手动逐个复制。</li>
+          <li>数组的 <code>equals()</code> 默认比较的是引用地址而非内容，两个内容完全相同的数组用 <code>==</code> 或默认 <code>equals()</code> 比较都是false，要用 <code>Arrays.equals(a,b)</code> 才能比较内容。</li>
+        </ul>
+      `,
+      examProblems:[
+        {points:7, question:`写一个方法 <code>int secondMax(int[] a)</code>：输入一个长度至少为2的int数组，返回数组中<b>第二大</b>的元素。要求只遍历数组一次，不允许排序。请给出完整代码，并说明你的变量初始值是如何选取的（为什么不能简单初始化为0）。`,
+        solution:`
+<pre><code>public static int secondMax(int[] a) {
+    int max1 = Math.max(a[0], a[1]);
+    int max2 = Math.min(a[0], a[1]);
+    for (int i = 2; i < a.length; i++) {
+        if (a[i] > max1) {
+            max2 = max1;
+            max1 = a[i];
+        } else if (a[i] > max2) {
+            max2 = a[i];
+        }
+    }
+    return max2;
+}</code></pre>
+<p>初始值不能简单设为0：如果数组里的元素全是负数（比如{-5,-3,-8}），用0初始化max1/max2会导致0被误判成"最大值"，结果完全错误。正确做法是用数组的前两个真实元素初始化，保证初始值一定是数组里实际存在的数。</p>`},
+        {points:3, question:`简述数组(<code>int[]</code>)和 <code>ArrayList</code> 的两个核心区别，并说明各自更适合什么场景。`,
+        solution:`
+<p><b>区别1 - 长度是否可变</b>：数组一旦用new创建，长度永久固定；ArrayList内部自动管理容量，可以动态增删元素。</p>
+<p><b>区别2 - 存储类型</b>：数组可以直接存基本类型(如int[])，效率更高；ArrayList只能存对象(如Integer)，涉及自动装箱/拆箱，有额外开销。</p>
+<p><b>适用场景</b>：数组适合元素个数提前确定、且对性能要求高的场景；ArrayList适合元素个数运行时才能确定、需要频繁增删的场景。</p>`}
+      ]
+    },
+    {
+      id:"prog-6", title:"方法/函数", titleDe:"Methoden",
+      content:`
+        <p>方法定义格式：<code>修饰符 返回类型 方法名(参数列表) { 方法体 }</code>，方法是组织代码复用的基本单元——把重复的逻辑抽出来，避免复制粘贴：</p>
+        <pre><code>public static int add(int a, int b) {
+    return a + b;
+}
+// 调用: int summe = add(3, 4);  // summe = 7</code></pre>
+        <p><code>return</code> 语句一旦执行，方法立即结束（后面的代码不会再执行），并把值返回给调用者。<code>void</code> 表示方法没有返回值，此时 <code>return;</code>（不带值）可以用来提前结束方法，但不是必须的。</p>
+        <h3 style="margin-top:18px;">值传递（pass by value）—— 重点、易考</h3>
+        <p>Java <b>永远是值传递</b>，没有例外，但因为基本类型和引用类型存储的"值"不同，表现出来的效果容易让人误解：</p>
+        <ul>
+          <li><b>基本类型</b>：传递的是数值本身的拷贝，方法内对参数的任何修改，都不会影响调用者的原变量。</li>
+          <li><b>引用类型</b>（对象、数组）：变量里存的"值"其实是一个指向堆内存对象的<b>引用（地址）</b>，传递的是这个引用的拷贝——两个引用指向同一个对象。所以方法内通过引用修改对象<b>内部的字段/元素</b>，调用者能看到变化；但如果在方法内把参数<b>重新指向一个新对象</b>（如 <code>arr = new int[10];</code>），只是改变了方法内这个局部拷贝的指向，调用者手里的原引用完全不受影响。</li>
+        </ul>
+        <pre><code>void aendereWert(int x) { x = 100; }              // 不影响外部
+void aendereElement(int[] arr) { arr[0] = 100; }  // 影响外部（同一个数组对象）
+void aendereReferenz(int[] arr) { arr = new int[]{1,2,3}; } // 不影响外部（只改了局部引用指向）</code></pre>
+        <h3 style="margin-top:18px;">方法重载（Overload）</h3>
+        <p>同一个类里可以有多个同名方法，只要参数列表（类型、个数、顺序）不同就能共存，编译器会在<b>编译期</b>根据传入实参的类型自动匹配到对应版本：</p>
+        <pre><code>int add(int a, int b) { return a + b; }
+double add(double a, double b) { return a + b; }
+int add(int a, int b, int c) { return a + b + c; }</code></pre>
+        <p>注意：只有<b>返回类型不同</b>而参数列表完全一样，不构成合法重载，编译器无法根据返回类型区分调用哪个。</p>
+      `,
+      examProblems:[
+        {points:6, question:`分析以下代码，写出main方法执行完毕后 <code>x</code>、<code>arr</code> 数组内容各是什么，并解释原因：
+<pre><code>public static void changeInt(int n) { n = 99; }
+public static void changeArr(int[] a) { a[0] = 99; }
+public static void changeArrRef(int[] a) { a = new int[]{7,7,7}; }
+
+public static void main(String[] args) {
+    int x = 5;
+    changeInt(x);
+    int[] arr = {1, 2, 3};
+    changeArr(arr);
+    changeArrRef(arr);
+}</code></pre>`,
+        solution:`
+<p><b>x 最终仍是 5。</b> changeInt(x)传递的是x值的拷贝，方法内把参数n改成99，跟外部的x是两个独立的存储位置，互不影响。</p>
+<p><b>arr 最终是 {99, 2, 3}。</b> changeArr(arr)传递的是数组引用的拷贝，方法内的a和外部的arr指向堆上<b>同一个</b>数组对象，通过a[0]=99修改的是这个共享对象的内容，所以外部arr也能看到变化。</p>
+<p><b>changeArrRef不会改变arr的指向。</b> 该方法内把局部变量a重新指向了一个全新的数组对象<code>{7,7,7}</code>，这只改变了a这个局部拷贝的指向，不会影响外部arr变量本身仍然指向的是那个已经被改成{99,2,3}的原数组。所以调用完changeArrRef后，arr依然是{99, 2, 3}，不是{7,7,7}。</p>`},
+        {points:4, question:`写出两个合法的方法重载(overload)版本，方法名都叫 <code>sum</code>：一个接收两个int参数返回int，另一个接收两个double参数返回double。再判断：如果只改变返回类型(比如加一个"返回double但参数还是两个int"的sum)，能否与第一个共存？为什么？`,
+        solution:`
+<pre><code>public static int sum(int a, int b) { return a + b; }
+public static double sum(double a, double b) { return a + b; }</code></pre>
+<p><b>不能共存。</b> 方法重载的区分依据是<b>参数列表</b>(类型、个数、顺序)，不包括返回类型。如果两个方法参数列表完全相同(都是int, int)，只是返回类型不同，编译器在调用时（比如只写<code>sum(3,4)</code>不用返回值）无法判断到底该调用哪一个，会直接编译报错"方法已定义"。</p>`}
+      ]
+    },
+    {
+      id:"prog-7", title:"递归", titleDe:"Rekursion",
+      content:`
+        <p>递归函数在其定义中直接或间接调用自身，必须包含两个要素：</p>
+        <ul>
+          <li><b>基准情形（base case）</b>：不再递归，直接返回一个具体结果，是递归的"出口"，防止无限调用</li>
+          <li><b>递归情形</b>：把当前问题拆解成一个（或多个）规模更小的、结构相同的子问题</li>
+        </ul>
+        <pre><code>int fakultaet(int n) {
+    if (n <= 1) return 1;        // 基准情形
+    return n * fakultaet(n - 1); // 递归情形：n! = n × (n-1)!
+}</code></pre>
+        <h3 style="margin-top:18px;">调用栈是如何工作的</h3>
+        <p>每次函数调用都会在<b>调用栈（call stack）</b>上压入一个新的<b>栈帧（stack frame）</b>，保存该次调用的局部变量、参数和返回地址。以 <code>fakultaet(4)</code> 为例，完整过程是"层层深入，再层层返回"：</p>
+        <pre>fakultaet(4)
+ → 调用 fakultaet(3)
+    → 调用 fakultaet(2)
+       → 调用 fakultaet(1) = 1                  ← 到达基准情形，开始返回
+    ← fakultaet(2) = 2 × 1 = 2
+ ← fakultaet(3) = 3 × 2 = 6
+← fakultaet(4) = 4 × 6 = 24</pre>
+        <p>只有当最内层调用返回后，外层的乘法才能真正执行——这也是为什么递归层数过深会导致 <code>StackOverflowError</code>：每层调用都占用一份栈空间，同时"挂起"等待，栈空间是有限的。</p>
+        <h3 style="margin-top:18px;">递归 vs 迭代</h3>
+        <p>几乎所有递归都能改写成等价的循环（迭代）版本，反之亦然。递归的优势是代码往往更直观地反映问题的数学定义（尤其是树、图这类天然递归结构），代价是额外的栈空间开销和函数调用开销；迭代通常更省内存、速度更快。GOP阶段重点是理解递归的执行过程、能手写出递归函数，而不是性能优化。</p>
+        <p>典型递归应用：斐波那契数列、阶乘、汉诺塔、树的遍历、分治算法（如归并排序 Mergesort、快速排序 Quicksort）。</p>
+        <h3 style="margin-top:18px;">易错点</h3>
+        <ul>
+          <li>基准情形写错边界（比如该用 <code>n&lt;=1</code> 却写成 <code>n==1</code>，当n=0或负数时就会无限递归）。</li>
+          <li>递归情形没有让问题规模真正变小（比如误写成 <code>fakultaet(n)</code> 而不是 <code>fakultaet(n-1)</code>），会导致无限递归。</li>
+          <li>多个递归调用效率可能远比想象中低，比如朴素递归版斐波那契数列 <code>fib(n) = fib(n-1) + fib(n-2)</code> 会产生大量重复计算，时间复杂度是指数级的。</li>
+        </ul>
+      `,
+      examProblems:[
+        {points:7, question:`写一个递归方法 <code>int sum(int[] a, int i)</code>：计算数组a从下标i到末尾的所有元素之和（不允许用循环）。写出基准情形和递归情形。然后画出调用 <code>sum(new int[]{1,2,3,4}, 0)</code> 的完整调用栈展开与返回过程。`,
+        solution:`
+<pre><code>public static int sum(int[] a, int i) {
+    if (i == a.length) return 0;         // 基准情形：越过末尾，和为0
+    return a[i] + sum(a, i + 1);         // 递归情形：当前元素 + 剩余部分的和
+}</code></pre>
+<p><b>调用栈展开(以{1,2,3,4}为例)：</b></p>
+<pre>sum(a,0)
+ = 1 + sum(a,1)
+     = 1 + (2 + sum(a,2))
+         = 1 + (2 + (3 + sum(a,3)))
+             = 1 + (2 + (3 + (4 + sum(a,4))))
+                 = 1 + (2 + (3 + (4 + 0)))     ← sum(a,4)命中基准情形，i==length(4)，返回0
+                 = 1 + (2 + (3 + 4))
+                 = 1 + (2 + 7)
+                 = 1 + 9
+                 = 10</pre>
+<p>每层递归调用都会在调用栈压入一个新栈帧，等到最内层(i=4)命中基准情形返回后，各层才依次从内往外完成加法并返回，最终得到10。</p>`},
+        {points:3, question:`以下方法在调用 <code>f(5)</code> 时会发生什么？请说明原因。
+<pre><code>int f(int n) {
+    return f(n - 1);
+}</code></pre>`,
+        solution:`
+<p>会抛出 <code>StackOverflowError</code>（栈溢出错误）。这个方法完全没有基准情形(base case)——不论n是多少，都会无条件地继续递归调用 <code>f(n-1)</code>，n会不断减小(5,4,3,2,1,0,-1,-2,...)但永远不会触发任何终止条件。每次调用都会在调用栈上压入新的栈帧，栈空间有限，很快就会被耗尽，JVM抛出StackOverflowError使程序崩溃。</p>`}
+      ]
+    },
+    {
+      id:"prog-8", title:"面向对象基础：类与对象", titleDe:"Klassen & Objekte",
+      content:`
+        <p><b>类（Klasse）</b>是对象的模板/蓝图，描述一类事物共有的属性和行为；<b>对象（Objekt）</b>是根据这个模板在内存中创建出来的一个具体实例。类包含<b>属性</b>（Felder/成员变量，描述对象的状态）和<b>方法</b>（Methoden，描述对象的行为）：</p>
+        <pre><code>public class Student {
+    private String name;      // 属性/成员变量
+    private int matrikelnr;
+
+    public Student(String name, int nr) { // 构造函数
+        this.name = name;      // this.name 指成员变量，name 指参数
+        this.matrikelnr = nr;
+    }
+
+    public String getName() { return name; } // getter方法
+}
+
+Student s1 = new Student("Anna", 12345); // 创建对象（实例化）
+Student s2 = new Student("Bob", 12346);  // 另一个独立的对象
+// s1 和 s2 是同一个类的两个不同实例，各自拥有独立的属性值</code></pre>
+        <h3 style="margin-top:18px;">this 关键字</h3>
+        <p><code>this</code> 指向"当前正在执行这个方法/构造函数的那个对象自身"。最常见用途是区分同名的参数和成员变量——如上例中构造函数参数 <code>name</code> 和成员变量 <code>name</code> 重名，<code>this.name</code> 明确指的是成员变量，不加this的 <code>name</code> 则指最近作用域里的局部参数。</p>
+        <h3 style="margin-top:18px;">构造函数（Konstruktor）细节</h3>
+        <ul>
+          <li>方法名必须与类名完全相同，且<b>没有任何返回类型</b>（连 <code>void</code> 都不写）。</li>
+          <li>只能通过 <code>new</code> 关键字触发调用，不能像普通方法一样用 <code>对象.方法名()</code> 调用。</li>
+          <li>如果类中一个构造函数都没写，编译器会自动提供一个"无参默认构造函数"（不做任何事）；但只要你手动写了任意一个构造函数，这个自动默认构造函数就<b>不再存在</b>。</li>
+          <li>构造函数可以重载（多个不同参数列表的构造函数共存），提供不同的对象初始化方式。</li>
+        </ul>
+        <h3 style="margin-top:18px;">对象在内存中如何存在</h3>
+        <p>用 <code>new</code> 创建对象时，Java 会在<b>堆内存（Heap）</b>中分配空间存放这个对象的所有属性，变量 <code>s1</code> 本身存的只是指向这块堆内存的<b>引用（地址）</b>。这意味着 <code>Student s3 = s1;</code> 不会创建新对象，s3 和 s1 指向<b>同一个</b>对象，通过任意一个变量修改属性，另一个也会看到变化。</p>
+      `,
+      examProblems:[
+        {points:8, question:`设计一个 <code>Rechteck</code>（矩形）类：包含私有属性 <code>width</code>、<code>height</code>（均为double），一个带两个参数的构造函数，以及两个公开方法 <code>getFlaeche()</code>（返回面积）和 <code>getUmfang()</code>（返回周长）。写出完整Java代码。`,
+        solution:`
+<pre><code>public class Rechteck {
+    private double width;
+    private double height;
+
+    public Rechteck(double width, double height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    public double getFlaeche() {
+        return width * height;
+    }
+
+    public double getUmfang() {
+        return 2 * (width + height);
+    }
+}</code></pre>
+<p>关键点：属性设为private体现封装；构造函数用this区分参数名和成员变量名；两个方法都不修改属性，只是基于已有状态计算并返回结果。</p>`},
+        {points:4, question:`解释为什么下面这行代码在Rechteck类外部（比如main方法里）会编译报错，并说明两种修复方式：
+<pre><code>Rechteck r = new Rechteck(3, 4);
+System.out.println(r.width);   // 编译错误！</code></pre>`,
+        solution:`
+<p>报错原因：<code>width</code> 被声明为 <code>private</code>，只能在Rechteck类内部访问，外部代码（包括main方法所在的其他类）无法直接读取。</p>
+<p><b>修复方式1</b>：给Rechteck类添加一个公开的getter方法 <code>public double getWidth() { return width; }</code>，外部改用 <code>r.getWidth()</code> 访问。</p>
+<p><b>修复方式2</b>：把width的访问修饰符改成public（不推荐，破坏了封装性，外部可以任意修改属性，无法加入校验逻辑）。实践中几乎总是用方式1。</p>`}
+      ]
+    },
+    {
+      id:"prog-9", title:"封装与继承", titleDe:"Kapselung & Vererbung",
+      content:`
+        <h3 style="margin-top:0;">封装（Kapselung）</h3>
+        <p>把属性设为 <code>private</code>，不允许外部直接访问，只能通过公共的 <code>getter/setter</code> 方法读写，好处是：可以在setter里加入校验逻辑（比如年龄不能是负数），可以随时修改内部实现而不影响外部调用者，也让类的"对外接口"和"内部实现"清晰分离：</p>
+        <pre><code>public class Konto {
+    private double saldo; // 私有，外部不能直接改
+    public void einzahlen(double betrag) {
+        if (betrag > 0) saldo += betrag;  // 可以在这里做合法性校验
+    }
+    public double getSaldo() { return saldo; }
+}</code></pre>
+        <h3 style="margin-top:18px;">继承（Vererbung）</h3>
+        <p>用 <code>extends</code> 让子类（Unterklasse）自动获得父类（Oberklasse）中所有非private的属性和方法，避免重复代码，并可以扩展新功能或重写（override）已有方法：</p>
+        <pre><code>public class Tier {
+    protected String name;                          // protected: 子类可访问
+    public Tier(String name) { this.name = name; }
+    public void machGeraeusch() { System.out.println("..."); }
+}
+
+public class Hund extends Tier {
+    public Hund(String name) {
+        super(name);           // 显式调用父类构造函数，必须是第一行
+    }
+    @Override                  // 注解，表示这是重写(编译器会检查签名是否真的匹配)
+    public void machGeraeusch() { System.out.println("Wuff!"); }
+}</code></pre>
+        <p>子类构造函数的<b>第一行</b>如果没有显式写 <code>super(...)</code>，Java 会自动插入一个无参的 <code>super()</code>，调用父类的无参构造函数——如果父类没有无参构造函数（比如只定义了带参数的），编译就会报错，必须手动调用合适的 <code>super(参数)</code>。</p>
+        <h3 style="margin-top:18px;">访问修饰符对照表</h3>
+        <table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px;">
+          <tr style="background:var(--tum-blue-light);"><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">修饰符</th><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">类内</th><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">同包</th><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">子类(不同包)</th><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">任何地方</th></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);"><code>private</code></td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td><td style="padding:6px 8px;border:1px solid var(--border);">✗</td><td style="padding:6px 8px;border:1px solid var(--border);">✗</td><td style="padding:6px 8px;border:1px solid var(--border);">✗</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);">默认(package-private)</td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td><td style="padding:6px 8px;border:1px solid var(--border);">✗</td><td style="padding:6px 8px;border:1px solid var(--border);">✗</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);"><code>protected</code></td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td><td style="padding:6px 8px;border:1px solid var(--border);">✗</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);"><code>public</code></td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td><td style="padding:6px 8px;border:1px solid var(--border);">✓</td></tr>
+        </table>
+        <p>易错点：Java 不支持多重继承（一个类不能 <code>extends</code> 两个类），这是为了避免"菱形继承"带来的二义性问题；这个限制后面会通过接口（下一节）来弥补。</p>
+      `,
+      examProblems:[
+        {points:8, question:`给定父类 <code>Tier</code>：
+<pre><code>public class Tier {
+    protected String name;
+    public Tier(String name) { this.name = name; }
+    public void machGeraeusch() { System.out.println(name + " macht ein Geräusch"); }
+}</code></pre>
+请写出子类 <code>Hund extends Tier</code> 的完整代码：构造函数接收name参数并正确调用父类构造函数，并重写 <code>machGeraeusch()</code> 方法输出 <code>"[name] bellt: Wuff!"</code>。`,
+        solution:`
+<pre><code>public class Hund extends Tier {
+    public Hund(String name) {
+        super(name);   // 必须是构造函数第一行，调用父类构造函数初始化name
+    }
+
+    @Override
+    public void machGeraeusch() {
+        System.out.println(name + " bellt: Wuff!");
+    }
+}</code></pre>
+<p>关键点：①子类构造函数第一行必须用<code>super(name)</code>显式调用父类构造函数（因为Tier没有无参构造函数，不写会编译报错）；②name是protected，子类可以直接访问；③@Override注解不是必须的，但能让编译器检查方法签名是否真的匹配父类，是好习惯。</p>`},
+        {points:4, question:`判断下列说法对错，并简要说明理由：<br>(a) 子类可以访问父类中声明为private的属性。<br>(b) 一个方法要构成对父类方法的"重写(override)"，参数列表必须与父类完全一致。<br>(c) 子类构造函数如果不写super(...)，就完全不会调用父类构造函数。`,
+        solution:`
+<p><b>(a) 错。</b> private属性只能在声明它的类内部访问，即使是子类也不能直接访问，子类只能通过父类提供的public/protected方法间接操作。</p>
+<p><b>(b) 对。</b> 重写要求方法名和参数列表(类型、个数、顺序)与父类完全一致，只是返回类型或方法名不同的话，构成的是重载(overload)或一个全新的方法，而不是重写。</p>
+<p><b>(c) 错。</b> 如果子类构造函数第一行没有显式写super(...)，Java会<b>自动</b>插入一个无参的super()调用父类的无参构造函数——只有当父类没有提供无参构造函数时，这种"隐式调用"才会失败，导致编译报错，此时才必须显式写出合适的super(参数)。</p>`}
+      ]
+    },
+    {
+      id:"prog-10", title:"多态与接口", titleDe:"Polymorphie & Interfaces",
+      content:`
+        <h3 style="margin-top:0;">多态（Polymorphie）</h3>
+        <p>父类类型的引用变量可以指向子类对象（这叫"向上转型" upcasting，总是安全、自动发生的）。调用一个被子类重写过的方法时，实际执行的是对象<b>运行时真正类型</b>对应的方法版本，而不是变量声明的类型——这叫<b>动态绑定/动态分派（dynamic dispatch）</b>：</p>
+        <pre><code>Tier t = new Hund();   // 静态类型是Tier，动态(运行时)类型是Hund
+t.machGeraeusch();      // 输出 "Wuff!"，因为JVM在运行时查的是t实际指向的Hund对象
+
+Tier[] tiere = { new Hund(), new Katze(), new Tier() };
+for (Tier x : tiere) {
+    x.machGeraeusch();  // 每次调用都会自动执行对应子类重写后的版本——这就是多态的威力
+}</code></pre>
+        <p>多态让我们可以写"面向父类/接口编程"的通用代码（比如上面的循环），不需要用if-else去判断每个对象的具体类型，扩展新的子类时也不需要改这段遍历代码。</p>
+        <h3 style="margin-top:18px;">接口（Interface）</h3>
+        <p>接口只声明方法签名（Java 8之前完全不含方法体实现），本质是一份"契约"——规定了实现类必须提供哪些行为。类通过 <code>implements</code> 实现接口，必须实现接口中所有抽象方法（除非该类本身是abstract）：</p>
+        <pre><code>public interface Vergleichbar {
+    int vergleicheMit(Object o);   // 只有签名，没有方法体，默认public abstract
+}
+public class Zahl implements Vergleichbar {
+    private int wert;
+    public int vergleicheMit(Object o) {
+        Zahl andere = (Zahl) o;
+        return this.wert - andere.wert;
+    }
+}</code></pre>
+        <p>一个类只能 <code>extends</code> 一个父类（单继承），但可以同时 <code>implements</code> 多个接口，这是Java弥补单继承局限性的关键机制：</p>
+        <pre><code>public class Ente extends Tier implements Vergleichbar, Schwimmfaehig { ... }</code></pre>
+        <h3 style="margin-top:18px;">抽象类 vs 接口</h3>
+        <table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px;">
+          <tr style="background:var(--tum-blue-light);"><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);"></th><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">abstract class</th><th style="padding:6px 8px;text-align:left;border:1px solid var(--border);">interface</th></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);">继承/实现数量</td><td style="padding:6px 8px;border:1px solid var(--border);">只能继承1个</td><td style="padding:6px 8px;border:1px solid var(--border);">可以实现多个</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);">是否可有实现</td><td style="padding:6px 8px;border:1px solid var(--border);">可以混合抽象方法和已实现方法</td><td style="padding:6px 8px;border:1px solid var(--border);">传统上只有签名（Java8+可有default方法）</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);">能否有成员变量</td><td style="padding:6px 8px;border:1px solid var(--border);">可以有普通属性</td><td style="padding:6px 8px;border:1px solid var(--border);">只能有public static final常量</td></tr>
+          <tr><td style="padding:6px 8px;border:1px solid var(--border);">能否实例化</td><td style="padding:6px 8px;border:1px solid var(--border);">不能直接new，只能被继承</td><td style="padding:6px 8px;border:1px solid var(--border);">不能直接new，只能被实现</td></tr>
+        </table>
+        <p>什么时候用哪个？如果多个类之间有明显的"是一种"（is-a）关系并且想共享代码实现，用抽象类；如果只是想约定"必须能做某件事"（一种能力/契约），且这个能力可能横跨多个不相关的类层次，用接口。</p>
+      `,
+      examProblems:[
+        {points:6, question:`给定 Tier、Hund（Wuff!）、Katze（重写machGeraeusch输出Miau!）都继承自Tier。分析以下代码的输出，逐行写出结果并说明依据的原理：
+<pre><code>Tier[] tiere = { new Hund("Rex"), new Katze("Mimi"), new Tier("X") };
+for (Tier t : tiere) {
+    t.machGeraeusch();
+}</code></pre>`,
+        solution:`
+<pre>输出:
+Rex bellt: Wuff!
+Mimi miaut: Miau!
+X macht ein Geräusch</pre>
+<p>原理：数组tiere的声明类型是Tier[]，但每个元素的<b>运行时类型</b>不同(分别是Hund、Katze、Tier)。调用 <code>t.machGeraeusch()</code> 时，JVM在运行时才决定实际执行哪个版本的方法——这就是<b>动态绑定(dynamic dispatch)</b>：它不看变量t声明的静态类型Tier，而是看t实际指向的对象是什么类型，就调用该类型（若有重写则用重写版本，否则用继承来的父类版本）对应的machGeraeusch实现。这正是多态最典型的体现：同一段循环代码，不需要用if-else判断具体类型，就能自动执行每个对象各自正确的行为。</p>`},
+        {points:4, question:`设计一个接口 <code>Flaechenberechenbar</code>，只声明一个方法 <code>double getFlaeche()</code>。让 <code>Rechteck</code> 类实现这个接口。再判断：如果还想让另一个已经 <code>extends Form</code> 的类也实现这个接口，是否可行？为什么？`,
+        solution:`
+<pre><code>public interface Flaechenberechenbar {
+    double getFlaeche();
+}
+
+public class Rechteck implements Flaechenberechenbar {
+    private double width, height;
+    public Rechteck(double w, double h) { width=w; height=h; }
+    public double getFlaeche() { return width * height; }
+}</code></pre>
+<p><b>可行。</b> 一个类只能 <code>extends</code> 一个父类（单继承限制），但可以同时 <code>implements</code> 任意多个接口——所以一个已经继承了Form的类，完全可以再写成 <code>class Kreis extends Form implements Flaechenberechenbar { ... }</code>，只要实现接口要求的所有抽象方法即可。这正是Java用接口弥补单继承局限性的设计。</p>`}
+      ]
+    }
+  ]
+},
+{
+  id:"disk",
+  name:"离散结构",
+  nameDe:"Diskrete Strukturen",
+  topics:[
+    {
+      id:"disk-1", title:"命题逻辑", titleDe:"Aussagenlogik",
+      content:`
+        <p>命题（Aussage）是一个非真即假、真值唯一确定的陈述句，比如"慕尼黑是德国的城市"是真命题，"2+2=5"是假命题；而"今天天气真好"不是命题，因为它没有客观真假。基本逻辑连接词：</p>
+        <ul>
+          <li>否定 <code>¬p</code>（非，Negation）</li>
+          <li>合取 <code>p ∧ q</code>（且/与，Konjunktion，两者都为真整体才真）</li>
+          <li>析取 <code>p ∨ q</code>（或，Disjunktion，至少一个为真整体就真——这是"可兼或"，与日常说的"要么...要么..."不同）</li>
+          <li>蕴含 <code>p → q</code>（如果p则q，Implikation；p叫前件，q叫后件）</li>
+          <li>等价 <code>p ↔ q</code>（当且仅当，Äquivalenz）</li>
+        </ul>
+        <h3 style="margin-top:18px;">完整真值表</h3>
+        <pre>p q | ¬p | p∧q | p∨q | p→q | p↔q
+T T |  F |  T  |  T  |  T  |  T
+T F |  F |  F  |  T  |  F  |  F
+F T |  T |  F  |  T  |  T  |  F
+F F |  T |  F  |  F  |  T  |  T</pre>
+        <p>最容易困惑的是<b>蕴含</b> <code>p→q</code>：它只在"p真q假"这一种情况下为假，其余三种情况（包括p本身为假的两种情况）都判定为真。这在数学上称为"实质蕴含"，直觉上可以这样理解："如果p为假，那这个蕴含式就没有被违反，所以视为真"——就像"如果太阳从西边升起，我就吃了我的帽子"，只要太阳没有从西边升起，这句话就不算说谎（永远为真）。</p>
+        <h3 style="margin-top:18px;">重要恒等式（推导题常考）</h3>
+        <ul>
+          <li>蕴含消去：<code>p → q  ≡  ¬p ∨ q</code></li>
+          <li>逆否命题等价：<code>p → q  ≡  ¬q → ¬p</code>（逆否命题与原命题永远同真同假，但"逆命题" <code>q→p</code> 和"否命题" <code>¬p→¬q</code> 都不与原命题等价）</li>
+          <li>德摩根律：<code>¬(p ∧ q) ≡ ¬p ∨ ¬q</code>，<code>¬(p ∨ q) ≡ ¬p ∧ ¬q</code></li>
+          <li>分配律：<code>p∧(q∨r) ≡ (p∧q)∨(p∧r)</code>，<code>p∨(q∧r) ≡ (p∨q)∧(p∨r)</code></li>
+          <li>双重否定：<code>¬¬p ≡ p</code></li>
+        </ul>
+        <h3 style="margin-top:18px;">重言式、矛盾式、可满足式</h3>
+        <p><b>重言式（Tautologie）</b>：无论变量取何值都恒真的命题公式，如 <code>p ∨ ¬p</code>（排中律）。<b>矛盾式（Kontradiktion）</b>：无论变量取何值都恒假，如 <code>p ∧ ¬p</code>。<b>可满足式（erfüllbar）</b>：至少存在一种赋值使公式为真（重言式当然也是可满足的）。判断方法就是老老实实列出<b>真值表</b>，枚举所有变量取值组合（n个变量共2ⁿ种组合），逐行计算。</p>
+        <p>例：验证 <code>(p→q) ↔ (¬p∨q)</code> 是不是重言式——把两边的真值表列出来对比，会发现每一行都相等，所以这是重言式，证明了"蕴含消去"这条恒等式。</p>
+      `,
+      examProblems:[
+        {points:7, question:`设有命题变量p, q, r，公式 <code>F = (p → q) ∧ ¬(q ↔ r)</code>。<br>(a) 列出F完整的真值表（p、q、r从左到右，共8行）。<br>(b) 判断F是重言式、矛盾式，还是普通的可满足式，并说明依据。`,
+        solution:`
+<p><b>(a) 真值表：</b></p>
+<pre>p q r | p→q | q↔r | ¬(q↔r) | F=(p→q)∧¬(q↔r)
+T T T |  T  |  T  |   F    |   F
+T T F |  T  |  F  |   T    |   T
+T F T |  F  |  F  |   T    |   F
+T F F |  F  |  T  |   F    |   F
+F T T |  T  |  T  |   F    |   F
+F T F |  T  |  F  |   T    |   T
+F F T |  T  |  F  |   T    |   T
+F F F |  T  |  T  |   F    |   F</pre>
+<p><b>(b)</b> 既不是重言式也不是矛盾式，是<b>普通可满足式</b>：真值表中F既有T(第2、6、7行)也有F(其余行)——不是所有行都为真（排除重言式），也不是所有行都为假（排除矛盾式），但至少存在使F为真的赋值（满足可满足式的定义）。</p>`},
+        {points:5, question:`利用蕴含消去和德摩根律等恒等式，一步步化简 <code>¬(p → q) ∨ (p ∧ q)</code>，写出每一步用到的规则，最终化简成最简形式。`,
+        solution:`
+<pre>¬(p → q) ∨ (p ∧ q)
+= ¬(¬p ∨ q) ∨ (p ∧ q)      [蕴含消去: p→q ≡ ¬p∨q]
+= (p ∧ ¬q) ∨ (p ∧ q)        [德摩根律: ¬(¬p∨q) ≡ p∧¬q]
+= p ∧ (¬q ∨ q)               [分配律: 提取公因子p]
+= p ∧ T                       [排中律: ¬q∨q恒真]
+= p                            [与真值T做合取，等于自身]</pre>
+<p>最终化简结果是 <code>p</code>——可以用真值表验证：原式在p=T时恒为真（无论q取何值），在p=F时恒为假，正好与单独的p完全一致。</p>`}
+      ]
+    },
+    {
+      id:"disk-2", title:"谓词逻辑", titleDe:"Prädikatenlogik",
+      content:`
+        <p>命题逻辑没法表达"所有偶数都能被2整除"这类涉及一整类对象的陈述，谓词逻辑（一阶逻辑）引入了<b>谓词</b>（描述对象性质或关系的函数，如 <code>P(x)</code> 表示"x具有性质P"）和<b>量词</b>来解决这个问题：</p>
+        <ul>
+          <li><b>全称量词（Allquantor）</b> <code>∀x P(x)</code>：对（论域中）所有x，P(x)都成立。要证明它为假，只需举出一个反例（Gegenbeispiel）。</li>
+          <li><b>存在量词（Existenzquantor）</b> <code>∃x P(x)</code>：至少存在一个x，使P(x)成立。要证明它为真，只需举出一个满足条件的例子。</li>
+        </ul>
+        <p>谓词也可以有多个自变量，如 <code>Teilt(x,y)</code> 表示"x整除y"，还可以结合命题逻辑连接词一起使用，如"所有偶数都能被2整除"写作 <code>∀x (Gerade(x) → Teilbar2(x))</code>——这里要特别注意：全称量词通常搭配<b>蕴含</b>（"如果...那么..."），而不是合取，因为我们只想约束"是偶数"的那些x，不是所有x都要同时满足两个性质。</p>
+        <h3 style="margin-top:18px;">量词的否定（非常重要，几乎必考）</h3>
+        <pre>¬(∀x P(x))  ≡  ∃x ¬P(x)      "并非所有x都有P"  =  "存在x没有P"
+¬(∃x P(x))  ≡  ∀x ¬P(x)      "不存在有P的x"    =  "所有x都没有P"</pre>
+        <p>记忆技巧：否定会让 <code>∀</code> 和 <code>∃</code> 互相"翻转"，同时把否定符号"推入"谓词内部。例如否定"所有学生都及格了" <code>∀x(Student(x)→Bestanden(x))</code>，先翻转量词得 <code>∃x ¬(Student(x)→Bestanden(x))</code>，再用蕴含消去和德摩根律化简 <code>¬(Student(x)→Bestanden(x)) ≡ Student(x) ∧ ¬Bestanden(x)</code>，最终得到"存在一个学生没有及格"——这才是"所有学生都及格了"的正确否定，而不是"所有学生都没及格"（这是常见的错误直觉）。</p>
+        <h3 style="margin-top:18px;">多重量词与顺序</h3>
+        <p>多重量词的顺序<b>不能随意交换</b>，交换后含义可能完全不同：<code>∀x∃y P(x,y)</code> 和 <code>∃y∀x P(x,y)</code> 是两个不同的命题——前者是"对每个x，都存在（可能依赖于x的、不同的）y使P(x,y)成立"；后者是"存在一个统一的y，能让所有x都满足P(x,y)"，这是更强的条件。举例：设P(x,y)表示"y比x大"，在整数范围内，<code>∀x∃y P(x,y)</code>为真（每个数都有比它更大的数），但 <code>∃y∀x P(x,y)</code>为假（不存在一个数比所有整数都大）。只有同类型量词（都是∀或都是∃）相邻时才可以任意交换顺序。</p>
+      `,
+      examProblems:[
+        {points:6, question:`将下列命题形式化为谓词逻辑公式（论域为全体人，谓词自定义并说明含义），并写出其否定的化简形式："每个学生都至少通过了一门考试"`,
+        solution:`
+<p><b>形式化：</b>设 <code>Student(x)</code> 表示"x是学生"，<code>Bestanden(x,y)</code> 表示"x通过了考试y"。原命题：</p>
+<pre>∀x (Student(x) → ∃y Bestanden(x,y))</pre>
+<p><b>否定：</b>先把¬推到最外层全称量词上，∀翻转成∃：</p>
+<pre>¬∀x (Student(x) → ∃y Bestanden(x,y))
+= ∃x ¬(Student(x) → ∃y Bestanden(x,y))                [∀→∃翻转]
+= ∃x (Student(x) ∧ ¬∃y Bestanden(x,y))                 [蕴含消去+德摩根]
+= ∃x (Student(x) ∧ ∀y ¬Bestanden(x,y))                 [内层∃→∀翻转]</pre>
+<p>翻译回自然语言："存在一个学生，他一门考试都没有通过"——这才是原命题的正确否定，而不是"所有学生都没通过任何考试"（那是过度否定，是常见的错误直觉）。</p>`},
+        {points:4, question:`设论域是全体整数，P(x,y)表示"x < y"。判断下列两个命题的真假，并说明理由：(a) ∀x∃y P(x,y)　(b) ∃y∀x P(x,y)`,
+        solution:`
+<p><b>(a) 真。</b> 对任意整数x，都能找到一个比它更大的整数y（比如y=x+1），所以"对每个x都存在满足条件的y"成立。</p>
+<p><b>(b) 假。</b> 这要求存在<b>一个固定的</b>y，使得它比<b>所有</b>整数x都大——但整数没有上界，不存在这样的最大值y。任给一个候选y，总能找到y+1这个更大的整数x使P(x,y)不成立，所以不存在这样的y。</p>
+<p>这道题直观展示了为什么∀x∃y和∃y∀x不等价：前者允许y依赖于x变化（更弱），后者要求统一的y对所有x都成立（更强），(a)真不代表(b)真。</p>`}
+      ]
+    },
+    {
+      id:"disk-3", title:"集合论", titleDe:"Mengenlehre",
+      content:`
+        <p>集合（Menge）是不考虑顺序、不含重复元素的对象集合。基本运算：</p>
+        <ul>
+          <li>并集 <code>A ∪ B</code> = 属于A或属于B（或两者都属于）的所有元素</li>
+          <li>交集 <code>A ∩ B</code> = 既属于A又属于B的元素</li>
+          <li>差集 <code>A \\ B</code> = 属于A但不属于B的元素</li>
+          <li>补集 <code>Aᶜ</code>（相对于全集U）= 属于U但不属于A的元素，即 <code>U \\ A</code></li>
+        </ul>
+        <p>若 <code>A ⊆ B</code>（A是B的子集）指A中每个元素都属于B；若同时 <code>A≠B</code> 则是<b>真子集</b>（echte Teilmenge），记作 <code>A ⊊ B</code>。两个集合相等 <code>A=B</code> 当且仅当 <code>A⊆B</code> 且 <code>B⊆A</code>——这是证明两个集合相等的标准方法（互相包含法）。</p>
+        <h3 style="margin-top:18px;">幂集（Potenzmenge）</h3>
+        <p><code>P(A)</code> 是A的所有子集构成的集合（子集本身作为元素）。若 <code>|A|=n</code>，则 <code>|P(A)|=2ⁿ</code>——直观理解：构造一个子集时，A中每个元素独立地"选"或"不选"两种可能，n个元素共 <code>2ⁿ</code> 种组合。例如 <code>A={1,2}</code>，<code>P(A) = {∅, {1}, {2}, {1,2}}</code>，共 <code>2²=4</code> 个元素——注意空集和A自身都要算作P(A)的元素。</p>
+        <h3 style="margin-top:18px;">笛卡尔积（kartesisches Produkt）</h3>
+        <p><code>A × B = {(a,b) | a∈A, b∈B}</code>，是所有"有序对"组成的集合，<b>顺序很重要</b>——一般 <code>A×B ≠ B×A</code>（除非A=B或其中一个是空集）。元素个数 <code>|A×B| = |A|·|B|</code>。笛卡尔积是"关系"和"函数"概念的基础（下一节会用到）。</p>
+        <h3 style="margin-top:18px;">德摩根律（集合版）与文氏图</h3>
+        <p><code>(A∪B)ᶜ = Aᶜ∩Bᶜ</code>（"并的补" = "补的交"），<code>(A∩B)ᶜ = Aᶜ∪Bᶜ</code>（"交的补" = "补的并"）——和命题逻辑的德摩根律结构完全对应（∪↔∨，∩↔∧，补↔非），因为集合运算本质上就是逐元素对谓词做逻辑运算。用文氏图（Venn-Diagramm）画出来能很直观地验证这类恒等式。</p>
+        <h3 style="margin-top:18px;">易错点</h3>
+        <ul>
+          <li>空集 <code>∅</code> 是任何集合（包括它自身）的子集，但 <code>∅ ∈ A</code> 不一定成立（除非A本身包含空集这个元素）——"是子集"和"是元素"是两个不同的关系，分别用 <code>⊆</code> 和 <code>∈</code>。</li>
+          <li><code>{∅}</code> 和 <code>∅</code> 不是同一个集合：前者是"含有一个元素(这个元素是空集)"的集合，<code>|{∅}|=1</code>；后者不含任何元素，<code>|∅|=0</code>。</li>
+        </ul>
+      `,
+      examProblems:[
+        {points:6, question:`用"互相包含法"（证明A⊆B且B⊆A）证明集合恒等式：<code>A \\ (B ∩ C) = (A \\ B) ∪ (A \\ C)</code>`,
+        solution:`
+<p><b>证明 A\\(B∩C) ⊆ (A\\B)∪(A\\C)：</b></p>
+<p>任取 <code>x ∈ A\\(B∩C)</code>，则 <code>x∈A</code> 且 <code>x∉(B∩C)</code>。<code>x∉(B∩C)</code>意味着x不能同时属于B和C，即 <code>x∉B</code> 或 <code>x∉C</code>（至少一个）。<br>
+若x∉B，结合x∈A，得x∈A\\B；若x∉C，结合x∈A，得x∈A\\C。无论哪种情况，都有x∈(A\\B)∪(A\\C)。故 A\\(B∩C) ⊆ (A\\B)∪(A\\C)。</p>
+<p><b>证明 (A\\B)∪(A\\C) ⊆ A\\(B∩C)：</b></p>
+<p>任取 <code>x ∈ (A\\B)∪(A\\C)</code>，则x∈A\\B 或 x∈A\\C。<br>
+若x∈A\\B，则x∈A且x∉B，因此x也不可能同时属于B∩C(因为x∉B)，即x∈A\\(B∩C)；若x∈A\\C，同理x∈A\\(B∩C)。<br>
+故 (A\\B)∪(A\\C) ⊆ A\\(B∩C)。</p>
+<p>两个方向都成立，根据集合相等的定义，<code>A\\(B∩C) = (A\\B)∪(A\\C)</code> 得证。∎（这其实是德摩根律在差集上的体现）</p>`},
+        {points:4, question:`设 <code>A = {∅, {1}, {1,2}}</code>。(a) |A| 等于多少？(b) 判断 <code>{1} ∈ A</code> 是否成立？(c) 判断 <code>{1} ⊆ A</code> 是否成立？(d) 写出P(A)（A的幂集）包含多少个元素。`,
+        solution:`
+<p><b>(a)</b> |A| = 3（A的三个元素分别是∅、{1}、{1,2}这三个"东西"，注意{1,2}作为一个整体只算1个元素）。</p>
+<p><b>(b)</b> <code>{1} ∈ A</code> 成立。因为{1}本身就是A列出的三个元素之一。</p>
+<p><b>(c)</b> <code>{1} ⊆ A</code> 不成立。这要求"1"这个元素本身属于A，但A的元素是∅、{1}、{1,2}这三个"东西"，"1"这个数字本身并不在A里（{1}和1是两个不同的对象）。</p>
+<p><b>(d)</b> |P(A)| = 2³ = 8（因为|A|=3）。</p>`}
+      ]
+    },
+    {
+      id:"disk-4", title:"关系与函数", titleDe:"Relationen & Funktionen",
+      content:`
+        <p>一个从A到B的<b>二元关系（Relation）</b>就是 <code>A×B</code> 的一个子集R——(a,b)∈R 表示"a与b具有关系R"，也常写作 <code>a R b</code>。比如"小于"关系 <code>&lt;</code> 在整数集上就是 <code>{(a,b) | a&lt;b}</code>。关系的四个重要性质（针对A上的关系 R⊆A×A）：</p>
+        <ul>
+          <li><b>自反(reflexiv)</b>：∀a∈A, (a,a)∈R —— 每个元素都与自己有关系</li>
+          <li><b>对称(symmetrisch)</b>：(a,b)∈R → (b,a)∈R —— 关系是"双向"的</li>
+          <li><b>反对称(antisymmetrisch)</b>：(a,b)∈R ∧ (b,a)∈R → a=b —— 除非a=b，否则不可能同时"a关系b"又"b关系a"（注意反对称不是对称的反面，二者可以同时不满足）</li>
+          <li><b>传递(transitiv)</b>：(a,b)∈R ∧ (b,c)∈R → (a,c)∈R —— 关系可以"链式传导"</li>
+        </ul>
+        <h3 style="margin-top:18px;">等价关系与偏序关系</h3>
+        <p>同时满足<b>自反、对称、传递</b>的关系叫<b>等价关系（Äquivalenzrelation）</b>，典型例子："模n同余"、"三角形相似"、"字符串长度相等"。等价关系最重要的性质是：它会把整个集合A划分成若干个互不相交、并集为A的<b>等价类（Äquivalenzklassen）</b>，每个类内部的元素两两等价，不同类之间的元素互不等价——这叫"划分（Partition）"。</p>
+        <p>同时满足<b>自反、反对称、传递</b>的关系叫<b>偏序关系（partielle Ordnung）</b>，典型例子：整除关系"|"、集合的包含关系"⊆"。之所以叫"偏"序，是因为不要求任意两个元素都能比较（比如4和6在整除关系下互不整除，无法比较），这跟我们熟悉的"全序"（如实数的≤，任意两数都能比较）不同。</p>
+        <h3 style="margin-top:18px;">函数（Funktion）</h3>
+        <p>函数是一种特殊的关系：定义域中<b>每个</b>输入元素都恰好对应<b>唯一一个</b>输出元素（这是函数区别于一般关系的核心——一般关系里一个a可以对应多个b）。三个重要性质：</p>
+        <ul>
+          <li><b>单射（injektiv）</b>：不同的输入必须给出不同的输出，即 <code>x₁≠x₂ → f(x₁)≠f(x₂)</code>（等价地：<code>f(x₁)=f(x₂) → x₁=x₂</code>）</li>
+          <li><b>满射（surjektiv）</b>：值域（陪域）中的每个元素都至少被一个输入"击中"，即 <code>∀y∈B ∃x∈A, f(x)=y</code></li>
+          <li><b>双射（bijektiv）</b>：既单射又满射，此时每个输出恰好对应唯一一个输入，因此存在<b>反函数</b> <code>f⁻¹</code></li>
+        </ul>
+        <p>判断技巧：单射看"是否有两个不同输入撞到同一个输出"（找反例）；满射看"陪域里是否有元素从未被输出过"（找漏网之鱼）。有限集合之间：若 <code>|A|>|B|</code>，则不可能存在单射（鸽笼原理）；若 <code>|A|<|B|</code>，则不可能存在满射；只有 <code>|A|=|B|</code> 时才可能存在双射。</p>
+      `,
+      examProblems:[
+        {points:7, question:`定义集合 A={1,2,3,4} 上的关系 <code>R = {(1,1),(2,2),(3,3),(4,4),(1,2),(2,1),(3,4),(4,3)}</code>。(a) 判断R是否自反、对称、传递，各写出判断依据。(b) R是等价关系吗？如果是，写出所有等价类。`,
+        solution:`
+<p><b>(a)</b></p>
+<p><b>自反：</b>是。(1,1),(2,2),(3,3),(4,4)都在R中，A中每个元素都与自己有关系。</p>
+<p><b>对称：</b>是。(1,2)∈R且(2,1)∈R；(3,4)∈R且(4,3)∈R；其余都是形如(a,a)的自反对，自动对称。逐一检查R的每个元素都满足"若(a,b)∈R则(b,a)∈R"。</p>
+<p><b>传递：</b>是。需要检查所有形如(a,b),(b,c)∈R能否推出(a,c)∈R——比如(1,2)和(2,1)能推出(1,1)✓(已在R中)；(3,4)和(4,3)能推出(3,3)✓。没有能产生新的、不在R中的组合的情况，所以传递性成立。</p>
+<p><b>(b)</b> 是等价关系（同时满足自反、对称、传递）。等价类：<code>[1]=[2]={1,2}</code>，<code>[3]=[4]={3,4}</code>。即R把A划分成两个等价类：{1,2}和{3,4}。</p>`},
+        {points:5, question:`函数 <code>f: Z → Z, f(x) = 2x + 1</code>。判断f是否为单射、是否为满射，并分别给出严格证明或反例。`,
+        solution:`
+<p><b>单射：是。</b> 证明：设 <code>f(x₁) = f(x₂)</code>，即 <code>2x₁+1 = 2x₂+1</code>，两边减1得 <code>2x₁=2x₂</code>，两边除以2得 <code>x₁=x₂</code>。根据单射定义(f(x₁)=f(x₂) → x₁=x₂)，f是单射。</p>
+<p><b>满射：不是。</b> 反例：取陪域中的元素 <code>y=2</code>，若f是满射，应存在整数x使 <code>2x+1=2</code>，解得 <code>x=0.5</code>，但0.5不是整数，即不存在这样的x∈Z。所以y=2没有原像，f不是满射（f的值域只能是所有奇数，无法覆盖全体整数）。</p>`}
+      ]
+    },
+    {
+      id:"disk-5", title:"证明方法：数学归纳法", titleDe:"Vollständige Induktion",
+      content:`
+        <p>数学归纳法可以类比"多米诺骨牌"：只要能保证①第一张骨牌会倒（归纳基础），②任意一张骨牌倒下一定会碰倒下一张（归纳步骤），就能得出结论——所有骨牌最终都会倒下。用于证明对所有自然数（或从某个起点n₀开始）都成立的命题 <code>P(n)</code>，包含两步：</p>
+        <ul>
+          <li><b>归纳基础（Induktionsanfang）</b>：证明 <code>P(n₀)</code> 成立（通常 n₀=0 或 1，取决于命题声明的起点）</li>
+          <li><b>归纳步骤（Induktionsschritt）</b>：假设 <code>P(k)</code> 成立（这一步的假设叫<b>归纳假设</b> Induktionsvoraussetzung，简写IV），在此假设基础上证明 <code>P(k+1)</code> 也成立</li>
+        </ul>
+        <p>两步都完成后，根据归纳原理，就能断定P(n)对所有 <code>n≥n₀</code> 都成立。<b>注意</b>：归纳步骤证明的是"P(k)成立 <b>能推出</b> P(k+1)成立"这个蕴含关系，我们并不是在假设P(k)本身就是真命题去"作弊"，而是要展示这个推导链条本身是有效的。</p>
+        <h3 style="margin-top:18px;">完整例题：证明 1+2+...+n = n(n+1)/2</h3>
+        <pre>归纳基础: n=1时，左边=1，右边=1×(1+1)/2=1，两边相等，P(1)成立。
+
+归纳假设(IV): 假设当n=k时命题成立，即 1+2+...+k = k(k+1)/2。
+
+归纳步骤: 要证明 n=k+1 时命题也成立，即证 1+2+...+k+(k+1) = (k+1)(k+2)/2。
+  从左边出发，利用归纳假设替换前k项之和：
+  1+2+...+k+(k+1) = [k(k+1)/2] + (k+1)          ← 这一步用到了IV
+                   = (k+1)·[k/2 + 1]
+                   = (k+1)·(k+2)/2               ← 正好等于右边
+  即 P(k+1) 成立。
+
+结论: 根据归纳原理，对所有 n≥1，命题 1+2+...+n = n(n+1)/2 成立。∎</pre>
+        <p>解题套路：归纳步骤几乎总是从"左边表达式在n=k+1时的形式"出发，想办法把它拆成"n=k时的部分 + 新增的部分"，然后用归纳假设替换掉"n=k时的部分"，再做代数化简，目标是凑成"n=k+1时右边应有的样子"。</p>
+        <h3 style="margin-top:18px;">强归纳法（starke Induktion）</h3>
+        <p>普通归纳法的归纳步骤只能用"P(k)成立"这一个假设；<b>强归纳法</b>允许在归纳步骤中假设 <code>P(n₀), P(n₀+1), ..., P(k)</code>（从起点到k的全部命题）都成立，来证明P(k+1)——这在有些证明中是必需的，比如证明"每个大于1的整数都能分解为素数乘积"：证明n=k+1时，如果k+1本身是素数则直接成立；如果不是素数，它能写成两个更小的因子之积 <code>a×b</code>（其中 <code>1&lt;a,b&lt;k+1</code>），这时就需要用到"比k+1小的所有数都已经能分解"这个更强的假设，而不只是"k能分解"。两种归纳法在逻辑上是等价的（可以互相证明），选哪种取决于哪种写起来更自然。</p>
+      `,
+      examProblems:[
+        {points:8, question:`数列 <code>B</code> 满足：<code>B₀ = 1, B₁ = 3, Bₙ₊₂ = 3Bₙ₊₁ − 2Bₙ</code>（对所有n≥0）。用数学归纳法证明：<code>Bₙ = 2ⁿ⁺¹ − 1</code> 对所有 <code>n≥0</code> 成立。要求明确写出归纳基础和归纳步骤，并指出为什么这里需要验证<b>两个</b>基础情形。`,
+        solution:`
+<p><b>归纳基础：</b>因为递推式Bₙ₊₂依赖于前<b>两项</b>Bₙ₊₁和Bₙ，所以需要验证两个起始值：</p>
+<pre>n=0: B₀ = 1，公式给出 2⁰⁺¹−1 = 2−1 = 1 ✓
+n=1: B₁ = 3，公式给出 2¹⁺¹−1 = 4−1 = 3 ✓</pre>
+<p><b>归纳假设(IV)：</b>假设对某个k≥0，同时有 <code>Bₖ = 2ᵏ⁺¹−1</code> 和 <code>Bₖ₊₁ = 2ᵏ⁺²−1</code> 成立。</p>
+<p><b>归纳步骤：</b>要证明 <code>Bₖ₊₂ = 2ᵏ⁺³−1</code>。由递推定义：</p>
+<pre>Bₖ₊₂ = 3Bₖ₊₁ − 2Bₖ
+     = 3(2ᵏ⁺²−1) − 2(2ᵏ⁺¹−1)        ← 代入归纳假设
+     = 3·2ᵏ⁺² − 3 − 2ᵏ⁺² + 2
+     = (3·2ᵏ⁺² − 2ᵏ⁺²) − 1
+     = 2·2ᵏ⁺² − 1
+     = 2ᵏ⁺³ − 1                       ← 正是P(k+2)要证明的形式</pre>
+<p>即P(k+2)成立。根据归纳原理，对所有n≥0，<code>Bₙ = 2ⁿ⁺¹−1</code> 成立。∎</p>
+<p><b>为什么需要两个基础情形：</b>因为归纳步骤要用到"前两项"Bₖ和Bₖ₊₁才能算出Bₖ₊₂，如果只验证n=0一个基础情形，归纳步骤在k=0时会需要用到B₁——但B₁还没有被基础情形验证过，链条会断裂，所以必须把B₀和B₁都作为基础情形验证。</p>`},
+        {points:5, question:`用数学归纳法证明：对所有整数 <code>n≥5</code>，都有 <code>2ⁿ > n²</code>。`,
+        solution:`
+<p><b>归纳基础：</b>n=5时，2⁵=32，5²=25，32>25成立。</p>
+<p><b>归纳假设：</b>假设对某个k≥5，<code>2ᵏ > k²</code> 成立。</p>
+<p><b>归纳步骤：</b>要证明 <code>2ᵏ⁺¹ > (k+1)²</code>。</p>
+<pre>2ᵏ⁺¹ = 2 · 2ᵏ
+     > 2 · k²                    ← 由归纳假设
+需要证明: 2k² ≥ (k+1)² (对k≥5)
+2k² − (k+1)² = 2k² − k² − 2k − 1 = k² − 2k − 1
+当k≥5时: k²−2k−1 ≥ 25−10−1 = 14 > 0，且k越大这个值越大
+所以 2k² > (k+1)²，结合 2ᵏ⁺¹ > 2k²，得 2ᵏ⁺¹ > (k+1)²</pre>
+<p>即P(k+1)成立。根据归纳原理，对所有n≥5，<code>2ⁿ > n²</code> 成立。∎</p>`}
+      ]
+    },
+    {
+      id:"disk-6", title:"图论基础", titleDe:"Graphentheorie",
+      content:`
+        <p>图 <code>G=(V,E)</code> 由顶点集V（Knoten/Vertices）和边集E（Kanten/Edges）组成，是描述"对象之间两两关系"的通用数学工具（比如社交网络、地图道路、任务依赖关系都能建模成图）。<b>无向图</b>中边无方向，一条边 <code>{u,v}</code> 表示u和v相连；<b>有向图</b>中边有方向，记作有序对 <code>(u,v)</code>，表示"从u指向v"。</p>
+        <h3 style="margin-top:18px;">顶点的度与握手定理</h3>
+        <p>无向图中，顶点的<b>度（Grad）</b>是与它相连的边数（自环通常算2度）。<b>握手定理（Handschlag-Lemma）</b>：所有顶点度数之和 = 2×边数，因为每条边都贡献给两个端点各1度。这个定理有个直接推论：任何图中<b>度数为奇数的顶点个数一定是偶数个</b>（否则度数总和会是奇数，与"总和=2×边数必为偶数"矛盾）。有向图则要分别统计<b>入度</b>（指向该点的边数）和<b>出度</b>（该点指出的边数）。</p>
+        <h3 style="margin-top:18px;">路径、连通性、树</h3>
+        <ul>
+          <li><b>路径（Weg）</b>：顶点和边交替出现的序列 <code>v₀,e₁,v₁,e₂,...,vₖ</code>；如果所有顶点都不重复，称为<b>简单路径</b>；如果起点等于终点，称为<b>回路/环（Kreis）</b>。</li>
+          <li><b>连通图（zusammenhängend）</b>：图中任意两个顶点之间都存在至少一条路径。不连通的图可以分解成若干个<b>连通分量（Zusammenhangskomponenten）</b>。</li>
+          <li><b>树（Baum）</b>：连通且不含环的图。树有一个非常重要且常考的性质：<b>n个顶点的树恰好有n-1条边</b>（这是树的充要条件之一：连通图中，"边数=n-1"和"无环"两个条件，只要满足其中一个再加上连通，就能推出这是一棵树）。去掉树的任意一条边，树会分裂成两个连通分量；给树任意加一条边，会产生恰好一个环。</li>
+        </ul>
+        <h3 style="margin-top:18px;">欧拉回路与欧拉路径</h3>
+        <p><b>欧拉回路（Eulerkreis）</b>：一条经过图中<b>每条边恰好一次</b>并且回到起点的回路。存在的充要条件是：图连通，且<b>所有顶点度数都是偶数</b>——直觉上，每次经过某个顶点都要"进一次、出一次"消耗2条边，所以每个顶点关联的边数必须能被2整除。如果图中恰好有2个奇度顶点（其余都是偶度），则存在<b>欧拉路径</b>（Eulerweg，不要求回到起点），且必须从一个奇度顶点出发、另一个奇度顶点结束——经典的"哥尼斯堡七桥问题"就是通过证明当时的桥图有4个奇度顶点，从而证明不存在这样的一次性走完所有桥的路线。</p>
+        <p>易混淆点：<b>欧拉回路</b>要求经过每条<b>边</b>恰好一次（顶点可以重复经过）；后面算法课会学到的"哈密顿回路"则是要求经过每个<b>顶点</b>恰好一次——两者是完全不同的概念，且哈密顿回路的判定问题比欧拉回路难得多（NP完全问题）。</p>
+      `,
+      examProblems:[
+        {points:6, question:`给定度数序列 <code>d = (4,3,2,2,1)</code>（5个顶点）。用课上讲的构造方法(Havel-Hakimi思路：每次取当前最大度数的顶点，把它连向度数第二大到第(度数+1)大的顶点，然后从序列中去掉它并更新其余度数)构造一个简单无向图 <code>G=([5],E)</code>，使得顶点度数恰好是这个序列，写出完整的边集E和构造过程。`,
+        solution:`
+<p>把顶点记为v1(度4), v2(度3), v3(度2), v4(度2), v5(度1)，按度数降序排列。</p>
+<pre>第1步: 取v1(度4)，连向度数最大的4个其余顶点: v2,v3,v4,v5
+       更新剩余度数: v2:3-1=2, v3:2-1=1, v4:2-1=1, v5:1-1=0
+       剩余序列(降序): v2=2, v3=1, v4=1, v5=0
+
+第2步: 取v2(度2)，连向度数最大的2个其余顶点: v3,v4
+       更新剩余度数: v3:1-1=0, v4:1-1=0
+       剩余序列: v3=0, v4=0, v5=0 → 全部为0，构造完成</pre>
+<p><b>边集 E = {(v1,v2), (v1,v3), (v1,v4), (v1,v5), (v2,v3), (v2,v4)}</b>，共6条边。</p>
+<p>验证度数：v1连接v2,v3,v4,v5共4条边(度4✓)；v2连接v1,v3,v4共3条边(度3✓)；v3连接v1,v2共2条边(度2✓)；v4连接v1,v2共2条边(度2✓)；v5只连接v1共1条边(度1✓)。全部吻合。</p>`},
+        {points:6, question:`判断下列说法是否正确，并简要说明理由（图均指简单无向图）：(a) 存在度数序列为(3,3,3,3,3)的简单图。(b) 每个连通且度数序列为(1,1,1,1,2,4)的图都是一棵树。(c) 每个所有顶点度数都恰好为2的连通图都存在欧拉回路。`,
+        solution:`
+<p><b>(a) 不存在。</b> 度数之和 = 3×5 = 15，是奇数。根据握手定理，度数之和必须等于2×边数，永远是偶数，15是奇数直接矛盾，所以不存在这样的图。</p>
+<p><b>(b) 是。</b> 这个序列有6个顶点，度数之和=1+1+1+1+2+4=10，边数=10/2=5，恰好等于n-1=6-1=5。已知定理：一个<b>连通</b>图如果恰好有n-1条边，那么它一定是树（连通+边数=n-1 ⟺ 树），所以这个图必然是树。</p>
+<p><b>(c) 是。</b> 所有顶点度数都是偶数(都是2)，加上图连通，正好满足欧拉回路存在的充要条件(连通且所有顶点度数为偶数)，所以一定存在欧拉回路。事实上，这样的图必然就是一个简单环(Kreis)，绕一圈就是欧拉回路。</p>`}
+      ]
+    },
+    {
+      id:"disk-7", title:"组合数学", titleDe:"Kombinatorik",
+      content:`
+        <h3 style="margin-top:0;">两个基本计数原理</h3>
+        <p><b>加法原理（Summenregel）</b>：如果完成一件事有若干种"互斥"（不会同时发生）的方式，总方式数 = 各方式数之和。例如从10个男生或8个女生中选1名代表：10+8=18种。</p>
+        <p><b>乘法原理（Produktregel）</b>：如果完成一件事需要依次完成若干个"独立"的步骤，总方式数 = 各步骤方式数之积。例如选一件上衣(5种)搭配一条裤子(3种)：5×3=15种穿法。这是排列组合公式推导的根本依据。</p>
+        <h3 style="margin-top:18px;">排列（Permutation）—— 考虑顺序</h3>
+        <p>从n个不同元素中取出k个<b>排成一列</b>（考虑顺序），排列数：</p>
+        <pre>P(n,k) = n! / (n-k)! = n×(n-1)×(n-2)×...×(n-k+1)   (共k个因子相乘)</pre>
+        <p>用乘法原理理解：第一个位置有n种选择，第二个位置(已用掉一个)有n-1种，……第k个位置有n-k+1种，依次相乘。当k=n时就是全排列，即把n个元素排成一列的所有方式：<code>P(n,n)=n!</code>。</p>
+        <h3 style="margin-top:18px;">组合（Kombination）—— 不考虑顺序</h3>
+        <p>从n个不同元素中取出k个<b>组成一组</b>（不考虑顺序），组合数：</p>
+        <pre>C(n,k) = n! / (k!·(n-k)!)   也写作 (n 上 k)，读作"n choose k"，即二项式系数</pre>
+        <p>直觉理解：先按排列算出 <code>P(n,k)</code> 种"有顺序"的取法，但组合不区分顺序，每组k个元素在排列中被重复计算了 <code>k!</code>次（k个元素内部的排列方式数），所以要除以 <code>k!</code>：<code>C(n,k) = P(n,k)/k!</code>。判断一道题该用排列还是组合，关键看"取出的元素之间是否有顺序/角色差异"——分配不同职位（主席/秘书）用排列，选一个平等的小组用组合。</p>
+        <p>组合数的重要性质：<code>C(n,k) = C(n,n-k)</code>（选k个留下 等价于 选n-k个不留下，两者一一对应）；<code>C(n,0)=C(n,n)=1</code>；杨辉三角(Pascal-Dreieck)中每个数等于上方两数之和：<code>C(n,k) = C(n-1,k-1) + C(n-1,k)</code>。</p>
+        <h3 style="margin-top:18px;">鸽笼原理（Schubfachprinzip / Pigeonhole Principle）</h3>
+        <p>最基本形式：如果把 <b>n+1</b> 个物品放进 <b>n</b> 个抽屉，那么根据抽屉原理，至少有一个抽屉里有2个或以上物品——这个结论看似显而易见，却是很多存在性证明（Existenzbeweis）的有力工具，因为它不需要构造出具体是哪个抽屉，只需要"计数"就能保证存在性。推广形式：把 <b>kn+1</b> 个物品放进n个抽屉，至少有一个抽屉里有 <b>k+1</b>个或以上物品。</p>
+        <p>经典应用例题：任意在边长1的正方形内放5个点，一定存在两点距离 <code>≤ √2/2</code>——把正方形均分成4个边长0.5的小正方形（抽屉），5个点（物品）放进4个抽屉，必有一个小正方形内至少有2个点，而该小正方形内任意两点的最大距离就是对角线长 <code>√2/2</code>。</p>
+      `,
+      examProblems:[
+        {points:6, question:`设字母表 <code>Σ = {a,b,c}</code>。求满足以下条件的词w的个数，并写出完整计算过程：<code>|w| = 6</code>，且w中每个a都出现在每个b左边，每个b都出现在每个c左边（例如aabbcc、aaabbc都合法，但abab不合法）。`,
+        solution:`
+<p>由于约束要求所有a在所有b左边、所有b在所有c左边，这意味着词的结构必然是先一串a、再一串b、再一串c（形如 <code>a...ab...bc...c</code>），词的具体内容完全由三个字母各自出现的次数 <code>(k₁,k₂,k₃) = (|w|_a, |w|_b, |w|_c)</code> 唯一决定。</p>
+<p>问题转化为：求满足 <code>k₁+k₂+k₃ = 6</code>，<code>k₁,k₂,k₃ ≥ 0</code> 的整数解个数。这是经典的隔板法(Sterne und Balken)问题：</p>
+<pre>解的个数 = C(6+3-1, 3-1) = C(8,2) = 8×7/2 = 28</pre>
+<p>所以满足条件的词共有 <b>28</b> 个。</p>`},
+        {points:5, question:`用鸽笼原理证明：任意给定100个整数，其中一定存在两个数，它们的差能被37整除。`,
+        solution:`
+<p><b>构造抽屉：</b>把整数按"除以37的余数"分类，余数可能是0,1,2,...,36，一共<b>37个</b>抽屉（每个抽屉对应一个余数类）。</p>
+<p><b>放入物品：</b>把给定的100个整数依次放入对应余数的抽屉里，100个数(物品)放入37个抽屉。</p>
+<p><b>应用鸽笼原理：</b>因为 <code>100 > 37</code>，根据鸽笼原理，至少存在一个抽屉里有<b>2个或以上</b>的整数。设这两个数为x和y，它们落在同一个抽屉，意味着 <code>x mod 37 = y mod 37</code>，也就是 <code>x ≡ y (mod 37)</code>，根据同余的定义，这等价于 <code>37 | (x-y)</code>，即x与y的差能被37整除。∎</p>`}
+      ]
+    },
+    {
+      id:"disk-8", title:"数论基础", titleDe:"Teilbarkeit, Modulo, Primzahlen",
+      content:`
+        <h3 style="margin-top:0;">整除（Teilbarkeit）</h3>
+        <p><code>a | b</code>（读作"a整除b"）表示存在整数k使得 <code>b = a·k</code>。整除关系满足传递性：若 <code>a|b</code> 且 <code>b|c</code>，则 <code>a|c</code>；若 <code>a|b</code> 且 <code>a|c</code>，则 <code>a|(b+c)</code> 和 <code>a|(b-c)</code> 也成立（这条性质在证明题中很常用）。</p>
+        <h3 style="margin-top:18px;">模运算（Modulo）与同余</h3>
+        <p><code>a mod n</code> 是a除以n的余数，按数学惯例结果范围固定是 <code>0</code> 到 <code>n-1</code>（哪怕a是负数，比如 <code>-7 mod 5 = 3</code>，因为 <code>-7 = -2×5+3</code>——这跟Java里 <code>%</code> 运算符的行为不同，编程课里 <code>-7 % 5</code> 在Java中结果是 <code>-2</code>，跟随被除数符号，要注意区分"数学上的mod"和"编程语言的%"）。</p>
+        <p>若 <code>n | (a-b)</code>，称a与b<b>模n同余</b>，记作 <code>a ≡ b (mod n)</code>，直观理解就是a和b除以n的余数相同。同余关系是一个<b>等价关系</b>（满足自反、对称、传递），它把整数集合划分成n个同余类（也叫剩余类），例如模3同余把整数分成"余0""余1""余2"三类。同余还能像等式一样做加减乘运算：若 <code>a≡b (mod n)</code> 且 <code>c≡d (mod n)</code>，则 <code>a+c≡b+d</code>，<code>a·c≡b·d (mod n)</code>——这个性质是密码学（如RSA）里模幂运算的理论基础。</p>
+        <h3 style="margin-top:18px;">最大公约数与欧几里得算法</h3>
+        <p><b>最大公约数（ggT/gcd）</b>可用<b>欧几里得算法（Euklidischer Algorithmus）</b>高效计算，核心恒等式是 <code>gcd(a,b) = gcd(b, a mod b)</code>，不断用"较小数"和"余数"递归下去，直到余数为0，此时的除数就是gcd：</p>
+        <pre>gcd(48, 18):
+48 = 2×18 + 12   →  gcd(48,18) = gcd(18,12)
+18 = 1×12 + 6    →  gcd(18,12) = gcd(12,6)
+12 = 2×6  + 0    →  余数为0，gcd(12,6) = 6
+所以 gcd(48,18) = 6</pre>
+        <p>这个算法之所以正确，是因为可以证明"a和b的公约数集合"与"b和(a mod b)的公约数集合"完全相同——两数的最大公约数不会因为用"较大数减去较小数的倍数"而改变。欧几里得算法的时间复杂度是对数级的，远比"从min(a,b)往下逐个试除"高效得多。</p>
+        <h3 style="margin-top:18px;">素数与算术基本定理</h3>
+        <p><b>素数（Primzahl）</b>：大于1、只能被1和自身整除的自然数（2是唯一的偶素数）。<b>算术基本定理（Fundamentalsatz der Arithmetik）</b>：每个大于1的整数都能唯一分解为素数的乘积（不计因子顺序），例如 <code>60 = 2²×3×5</code>。这是数论的基石定理，"唯一性"意味着不存在两种本质不同的素数分解方式。</p>
+      `,
+      examProblems:[
+        {points:7, question:`用扩展欧几里得算法计算 <code>15</code> 关于模 <code>26</code> 的乘法逆元（即找到x使 <code>15x ≡ 1 (mod 26)</code>）。要求先算gcd(26,15)确认逆元存在，再通过回代求出具体系数，最后验证结果。`,
+        solution:`
+<p><b>第一步：欧几里得算法求gcd(26,15)</b></p>
+<pre>26 = 1×15 + 11
+15 = 1×11 + 4
+11 = 2×4  + 3
+4  = 1×3  + 1
+3  = 3×1  + 0    → gcd(26,15) = 1</pre>
+<p>gcd=1，说明15和26互质，乘法逆元<b>存在</b>。</p>
+<p><b>第二步：从下往上回代，把1表示成26和15的线性组合</b></p>
+<pre>1 = 4 − 1×3
+  = 4 − 1×(11 − 2×4) = 3×4 − 1×11
+  = 3×(15 − 1×11) − 1×11 = 3×15 − 4×11
+  = 3×15 − 4×(26 − 1×15) = 7×15 − 4×26</pre>
+<p>得到 <code>1 = 7×15 − 4×26</code>，即 <code>15×7 ≡ 1 (mod 26)</code>。</p>
+<p><b>结论：15关于模26的乘法逆元是 7。</b></p>
+<p><b>验证：</b>15×7 = 105，105 = 4×26 + 1，所以105 mod 26 = 1 ✓。</p>`},
+        {points:5, question:`用"逐次平方法(successive squaring)"计算 <code>3⁴⁰ mod 7</code>（不要直接算出3⁴⁰这个天文数字）。写出完整过程。`,
+        solution:`
+<p><b>第一步：把40写成2的幂之和</b>（即40的二进制展开）：<code>40 = 32 + 8 = 101000₂</code></p>
+<p><b>第二步：逐次平方，算出 3^(2ᵏ) mod 7</b></p>
+<pre>3¹  mod 7 = 3
+3²  mod 7 = 9 mod 7 = 2
+3⁴  mod 7 = 2² mod 7 = 4
+3⁸  mod 7 = 4² mod 7 = 16 mod 7 = 2
+3¹⁶ mod 7 = 2² mod 7 = 4
+3³² mod 7 = 4² mod 7 = 16 mod 7 = 2</pre>
+<p><b>第三步：根据40=32+8，把对应的幂相乘</b></p>
+<pre>3⁴⁰ mod 7 = (3³² × 3⁸) mod 7 = (2 × 2) mod 7 = 4 mod 7 = 4</pre>
+<p><b>结论：3⁴⁰ mod 7 = 4。</b>这种方法只需要约log₂(40)≈6次平方运算，避免了直接计算3⁴⁰这个巨大的数再取模，是模幂运算的标准高效算法（现代密码学RSA等算法的核心操作之一）。</p>`}
+      ]
+    }
+  ]
+},
+{
+  id:"arch",
+  name:"计算机体系结构",
+  nameDe:"Einführung in die Rechnerarchitektur",
+  topics:[
+    {
+      id:"arch-1", title:"数制与编码", titleDe:"Zahlensysteme & Zweierkomplement",
+      content:`
+        <p>计算机内部只用二进制（Binär，基数2）存储和处理数据，因为晶体管/电路只能可靠区分两种稳定状态（高电平/低电平），无法像十进制那样稳定区分10种状态。常用十六进制（Hex，基数16）作为二进制的紧凑书写表示——因为 <code>16=2⁴</code>，1位十六进制数恰好对应4位二进制数，转换非常直接（每4位一组，分别转换）。</p>
+        <h3 style="margin-top:0;">进制转换</h3>
+        <p><b>二进制→十进制</b>：按位权展开求和，例如 <code>1011₂ = 1×2³+0×2²+1×2¹+1×2⁰ = 8+0+2+1 = 11</code>。</p>
+        <p><b>十进制→二进制</b>：不断"除2取余"，余数从下往上排列（先得到的余数是最低位）：</p>
+        <pre>13 → 二进制:
+13 ÷ 2 = 6 余 1   (最低位)
+ 6 ÷ 2 = 3 余 0
+ 3 ÷ 2 = 1 余 1
+ 1 ÷ 2 = 0 余 1   (最高位)
+结果从下往上读: 1101₂</pre>
+        <p><b>二进制↔十六进制</b>：每4位二进制对应1位十六进制，从右往左每4位分一组（不足4位在左边补0）：<code>1011 0110₂ = B6₁₆</code>（1011=B, 0110=6）。</p>
+        <h3 style="margin-top:18px;">补码（Zweierkomplement）表示负数</h3>
+        <p>补码是计算机表示带符号整数最常用的方式：n位补码能表示的数值范围是 <code>-2ⁿ⁻¹</code> 到 <code>2ⁿ⁻¹-1</code>（负数比正数多表示一个，因为0只占用了正数这一侧的一个编码）。最高位是符号位：0表示非负，1表示负数，但不能简单理解为"符号位+绝对值"（那是"原码"的做法）。求一个数的补码步骤：<b>先取反码（按位取反），再加1</b>：</p>
+        <pre>用8位表示 -5：
+  第一步，5 的二进制:      0000 0101
+  第二步，按位取反(反码):   1111 1010
+  第三步，加1(得到补码):   1111 1011  ← 这就是 -5 的补码
+
+验证：把 1111 1011 当作补码解读——最高位是1(负数)，
+先减1得反码 1111 1010，再取反得 0000 0101 = 5，所以确实表示 -5。</pre>
+        <p>补码的巧妙之处在于<b>加减法可以统一用同一套加法器电路实现</b>：计算 <code>a - b</code> 等价于计算 <code>a + (-b的补码)</code>，硬件不需要单独设计减法电路。而且补码表示下<b>只有一个"0"</b>（<code>0000 0000</code>），不像原码或反码会同时存在 <code>+0</code> 和 <code>-0</code> 两种编码（浪费一个编码位置且逻辑上容易出错）。</p>
+        <h3 style="margin-top:18px;">溢出（Overflow）</h3>
+        <p>n位补码能表示的范围有限，如果两个数相加的结果超出这个范围就会发生<b>溢出</b>，得到一个错误的结果——比如8位补码最大能表示127，<code>127+1</code>在8位补码运算下会"绕回"变成 <code>-128</code>，而不是128。判断溢出的规则：两个<b>同符号</b>数相加，如果结果的符号与它们不同，就发生了溢出（两个异号数相加永远不会溢出）。</p>
+      `,
+      examProblems:[
+        {points:5, question:`用8位表示，写出 <code>-45</code> 的补码(Zweierkomplement)，写出完整计算步骤（求原码→取反码→加1）。`,
+        solution:`
+<pre>第一步: 45的二进制(8位):   0010 1101
+第二步: 按位取反(反码):      1101 0010
+第三步: 加1(得到补码):      1101 0011</pre>
+<p><b>-45的8位补码是 1101 0011。</b></p>
+<p>验证：把1101 0011当作补码解读，先减1得反码1101 0010，取反得0010 1101=45，说明这确实表示-45。</p>`},
+        {points:6, question:`用8位补码计算 <code>100 + 50</code>，写出完整的二进制加法过程，并判断结果是否发生溢出(Overflow)。如果溢出，说明判断依据。`,
+        solution:`
+<pre>  100 =  0110 0100
++  50 =  0011 0010
+逐位相加(从右到左，标注进位):
+  位0: 0+0=0
+  位1: 0+1=1
+  位2: 1+0=1
+  位3: 0+0=0
+  位4: 0+1=1
+  位5: 1+1=0, 进位1
+  位6: 1+0+1(进位)=0, 进位1
+  位7: 0+0+1(进位)=1, 进位0
+结果: 1001 0110</pre>
+<p><b>发生了溢出。</b>判断依据：两个加数100和50都是正数(最高位/符号位都是0)，但相加结果 <code>1001 0110</code> 的最高位是1，代表结果被解读为<b>负数</b>——两个正数相加不可能得到负数，说明结果超出了8位补码能表示的范围(最大127)，实际100+50=150已经超过127，发生了溢出。（两个同符号数相加，如果结果符号与它们不同，就一定是溢出。）</p>`}
+      ]
+    },
+    {
+      id:"arch-2", title:"布尔代数与逻辑门", titleDe:"Boolesche Algebra & Logikgatter",
+      content:`
+        <p>布尔代数（Boolesche Algebra）研究只有0和1两种取值的变量及其运算，是数字电路设计的数学基础——每个基本运算都对应一种<b>逻辑门（Logikgatter）</b>硬件电路：</p>
+        <ul>
+          <li><b>AND(与, ·)</b>：两个输入都为1，输出才为1</li>
+          <li><b>OR(或, +)</b>：任意一个输入为1，输出就为1</li>
+          <li><b>NOT(非, ¬/‾)</b>：输出取反</li>
+          <li><b>NAND</b> = NOT(AND)，<b>NOR</b> = NOT(OR) —— 分别是AND和OR取反</li>
+          <li><b>XOR(异或, ⊕)</b>：两个输入不同时输出1，相同时输出0</li>
+          <li><b>XNOR</b> = NOT(XOR)：两个输入相同时输出1</li>
+        </ul>
+        <pre>真值表 - 完整对照:
+A B | AND OR NAND NOR XOR XNOR
+0 0 |  0   0   1    1   0   1
+0 1 |  0   1   1    0   1   0
+1 0 |  0   1   1    0   1   0
+1 1 |  1   1   0    0   0   1</pre>
+        <h3 style="margin-top:18px;">布尔代数运算律</h3>
+        <p>与命题逻辑（把AND对应∧，OR对应∨，NOT对应¬）结构完全一致：</p>
+        <ul>
+          <li>交换律：<code>A·B = B·A</code>，<code>A+B = B+A</code></li>
+          <li>结合律：<code>(A·B)·C = A·(B·C)</code></li>
+          <li>分配律：<code>A·(B+C) = A·B + A·C</code>，<code>A+(B·C) = (A+B)·(A+C)</code>（注意第二条在普通代数里不成立，布尔代数里却成立）</li>
+          <li>德摩根律：<code>¬(A·B) = ¬A + ¬B</code>，<code>¬(A+B) = ¬A · ¬B</code></li>
+          <li>吸收律：<code>A + A·B = A</code>，<code>A·(A+B) = A</code></li>
+        </ul>
+        <p>这些运算律用于<b>化简布尔表达式</b>，从而减少实际电路所需的逻辑门数量，降低成本、提高速度。</p>
+        <h3 style="margin-top:18px;">NAND是"通用门"（functionally complete）</h3>
+        <p>仅用NAND门就能组合出NOT、AND、OR等所有基本逻辑门：<code>NOT(A) = NAND(A,A)</code>（把两个输入接在一起）；<code>AND(A,B) = NOT(NAND(A,B)) = NAND(NAND(A,B), NAND(A,B))</code>；<code>OR(A,B)</code>可以用德摩根律 <code>A+B = ¬(¬A·¬B)</code> 转换成3个NAND门实现。这意味着理论上整个CPU都可以只用NAND门搭建出来——这也是为什么NAND门在实际芯片制造中特别常用、有专门优化的原因。</p>
+        <h3 style="margin-top:18px;">XOR的实际应用</h3>
+        <p>XOR常用于加法器电路（下一节的半加器核心就是XOR）和<b>奇偶校验（Paritätsprüfung）</b>：把一串bit依次做XOR，结果为0说明这串bit中1的个数是偶数，结果为1说明是奇数——通信中常加一个校验位使总的1的个数固定为偶（或奇），接收端重新计算校验来检测传输错误。</p>
+      `,
+      examProblems:[
+        {points:6, question:`用布尔代数恒等式化简 <code>F(A,B) = A·B + A·¬B + ¬A·B</code>，写出每一步用到的规则名称，并列出化简前后的真值表验证结果一致。`,
+        solution:`
+<pre>F = A·B + A·¬B + ¬A·B
+  = A·(B+¬B) + ¬A·B         [分配律: 提取公因子A]
+  = A·1 + ¬A·B                [互补律: B+¬B=1]
+  = A + ¬A·B                   [与1合取不变]
+  = (A+¬A)·(A+B)               [分配律: A+(X·Y)=(A+X)(A+Y)]
+  = 1·(A+B)                     [互补律: A+¬A=1]
+  = A + B                        [与1合取不变]</pre>
+<p><b>最简形式：F = A + B</b></p>
+<p><b>验证真值表：</b></p>
+<pre>A B | AB A¬B ¬AB | F(原式) | A+B(化简后)
+0 0 | 0   0   0  |    0    |    0
+0 1 | 0   0   1  |    1    |    1
+1 0 | 0   1   0  |    1    |    1
+1 1 | 1   0   0  |    1    |    1</pre>
+<p>两列完全一致，化简正确。</p>`},
+        {points:6, question:`只使用NAND门（不能用其他任何门），构造出XOR(A,B)。写出你的电路用到几个NAND门、每个NAND门的输入输出分别是什么，并用真值表验证正确性。`,
+        solution:`
+<p>经典4-NAND构造方案：</p>
+<pre>N1 = NAND(A, B)
+N2 = NAND(A, N1)
+N3 = NAND(B, N1)
+XOR(A,B) = NAND(N2, N3)</pre>
+<p>共用了<b>4个</b>NAND门。</p>
+<p><b>验证真值表：</b></p>
+<pre>A B | N1=NAND(A,B) | N2=NAND(A,N1) | N3=NAND(B,N1) | 输出=NAND(N2,N3)
+0 0 |      1        |       1        |       1        |        0
+0 1 |      1        |       1        |       0        |        1
+1 0 |      1        |       0        |       1        |        1
+1 1 |      0         |      1        |       1        |        0</pre>
+<p>输出列 0,1,1,0 正好对应标准XOR真值表(相同为0，不同为1)，验证正确。这个构造再次说明了NAND作为"通用门"的功能完备性——即便是XOR这种不是由AND/OR/NOT直接组合的门，也能只用NAND搭建出来。</p>`}
+      ]
+    },
+    {
+      id:"arch-3", title:"组合逻辑电路", titleDe:"Schaltnetze",
+      content:`
+        <p><b>组合逻辑电路（Schaltnetz）</b>：由若干逻辑门直接连接而成，输出只取决于<b>当前</b>输入，没有任何记忆能力——同样的输入任何时候都会得到同样的输出（区别于下一节的时序逻辑电路）。</p>
+        <h3 style="margin-top:18px;">半加器（Halbaddierer）</h3>
+        <p>最简单的加法电路：输入两个1位二进制数A、B，输出<b>和位S</b>与<b>进位C</b>：</p>
+        <pre>S = A XOR B     (相同为0，不同为1，正好符合二进制加法：0+0=0, 0+1=1, 1+0=1, 1+1=10→本位0)
+C = A AND B     (只有两个都是1时才会产生进位，即1+1=10，进位为1)
+
+真值表:
+A B | S C
+0 0 | 0 0
+0 1 | 1 0
+1 0 | 1 0
+1 1 | 0 1   ← 1+1=10(二进制)，本位0，进位1</pre>
+        <h3 style="margin-top:18px;">全加器（Volladdierer）</h3>
+        <p>半加器的问题是无法处理"来自低位的进位"，因此实际做多位加法时要用<b>全加器</b>：在半加器基础上增加一个进位输入 <code>Cin</code>，一共接受3个输入(A, B, Cin)，输出和S与新的进位Cout：</p>
+        <pre>S    = A XOR B XOR Cin
+Cout = (A AND B) OR (Cin AND (A XOR B))</pre>
+        <p>把n个全加器串联起来（前一位的Cout接到下一位的Cin），就构成了<b>n位行波进位加法器（Ripple-Carry-Adder）</b>，可以做任意位数的二进制加法——这也是CPU里整数加法电路最基础的实现思路（真实CPU会用更快的"超前进位加法器"优化进位传播的延迟）。</p>
+        <h3 style="margin-top:18px;">多路选择器（Multiplexer, MUX）</h3>
+        <p>MUX根据选择信号（select）从多个输入中选出一路传递到输出。最基本的2选1 MUX：<code>Y = (¬S · A) + (S · B)</code>——当选择信号S=0时输出A，S=1时输出B。n个选择信号可以从 <code>2ⁿ</code> 个输入中选1个。MUX是构建更复杂电路（如ALU中根据操作码选择执行加法还是减法还是逻辑运算）的基本模块，也是CPU数据通路（Datapath）里控制数据流向的关键部件。</p>
+      `,
+      examProblems:[
+        {points:6, question:`推导全加器(Volladdierer)的完整真值表(输入A,B,Cin，输出S,Cout)，并写出S和Cout各自的布尔表达式。`,
+        solution:`
+<pre>A B Cin | S Cout
+0 0  0  | 0   0
+0 0  1  | 1   0
+0 1  0  | 1   0
+0 1  1  | 0   1
+1 0  0  | 1   0
+1 0  1  | 0   1
+1 1  0  | 0   1
+1 1  1  | 1   1</pre>
+<p><b>S</b> = A ⊕ B ⊕ Cin （三个输入做异或：奇数个1时S=1）</p>
+<p><b>Cout</b> = (A·B) + (Cin·(A⊕B)) （三个输入里至少两个为1时产生进位：A和B都是1，或者Cin是1且A、B中恰好一个是1）</p>`},
+        {points:7, question:`用4个全加器级联成的4位行波进位加法器(Ripple-Carry-Adder)计算 <code>0101 + 0011</code>（即5+3）。写出每一位(bit0最低位到bit3最高位)的A、B、Cin、S、Cout，最终结果，并说明这个结果是否发生了溢出。`,
+        solution:`
+<pre>bit | A B Cin | S Cout
+0   | 1 1  0  | 0   1
+1   | 0 1  1  | 0   1
+2   | 1 0  1  | 0   1
+3   | 0 0  1  | 1   0</pre>
+<p>过程说明：bit0的Cin是初始输入0；从bit1开始，每一位的Cin都等于前一位算出的Cout(这就是"行波进位"名字的由来——进位像波浪一样逐位向左传播)。</p>
+<p><b>结果：S3S2S1S0 = 1000</b>，转换成十进制是8，正好等于5+3=8，计算正确。</p>
+<p><b>是否溢出：</b>最高位(bit3)算出的Cout3 = 0，说明结果没有超出4位能表示的范围(0~15，作为无符号数)，未发生溢出。</p>`}
+      ]
+    },
+    {
+      id:"arch-4", title:"时序逻辑电路", titleDe:"Schaltwerke & Flipflops",
+      content:`
+        <p><b>时序逻辑电路（Schaltwerk）</b>：输出不仅取决于当前输入，还取决于电路内部保存的<b>历史状态</b>——具有"记忆"能力，这是它与组合逻辑电路最本质的区别。核心构件是<b>触发器（Flipflop）</b>，一种能稳定保存1个比特的基本存储单元。</p>
+        <h3 style="margin-top:18px;">D触发器（D-Flipflop）</h3>
+        <p>最常用的存储单元：在<b>时钟信号（Clock）</b>的<b>上升沿</b>（从0跳变到1的瞬间），把当前输入D的值采样并保存到输出Q，在其余所有时间（哪怕D的值一直在变化），Q都保持不变——这个"只在特定时刻才响应输入"的特性正是"记忆"的关键：</p>
+        <pre>时钟:  _/‾\_/‾\_/‾\_/‾\_
+D:     0    1    1    0
+Q:     0    0    1    1     ← Q的值只在时钟上升沿那一刻才更新为当时的D值</pre>
+        <p>多个D触发器并排组合（比如8个），每个负责存储1位，合起来就能存储一个多位的数据，这样构成的存储单元叫<b>寄存器（Register）</b>——CPU内部的通用寄存器、程序计数器PC等都是用这种方式实现的。</p>
+        <h3 style="margin-top:18px;">时序电路的组成</h3>
+        <p>典型的时序电路由"组合逻辑电路 + 触发器(存储状态) + 时钟信号"三部分组成：组合逻辑根据当前状态和输入计算出下一个状态，触发器在每个时钟周期把这个新状态保存起来，成为下一周期的"当前状态"。这个结构是构建CPU中寄存器堆、计数器（Zähler）、状态机的基础。</p>
+        <h3 style="margin-top:18px;">有限状态机（endlicher Automat, FSM）</h3>
+        <p>有限状态机是时序逻辑最典型的抽象应用：系统在任意时刻处于有限个"状态"之一，根据<b>当前状态</b>和<b>当前输入</b>共同决定：①产生什么输出，②转移到哪个下一状态。可以用状态转移图直观表示（圆圈表示状态，带标签的箭头表示"在什么输入下从一个状态转移到另一个"）。CPU的控制单元（CU）本质上就是一个复杂的有限状态机，根据当前处于"取指/译码/执行"哪个阶段来控制各部件的行为。</p>
+      `,
+      examProblems:[
+        {points:4, question:`一个D触发器的初始Q=0。在5个连续的时钟上升沿，输入D依次是：<code>1, 0, 1, 1, 0</code>。写出每次上升沿之后Q的值。`,
+        solution:`
+<pre>初始: Q = 0
+第1个上升沿: D=1 → Q变为 1
+第2个上升沿: D=0 → Q变为 0
+第3个上升沿: D=1 → Q变为 1
+第4个上升沿: D=1 → Q变为 1（保持1，因为D仍是1）
+第5个上升沿: D=0 → Q变为 0</pre>
+<p>Q的完整变化序列：0(初始) → 1 → 0 → 1 → 1 → 0。核心规则：Q只在时钟上升沿的瞬间才更新为当时D的值，其余任何时刻(包括D变化时)Q都保持不变。</p>`},
+        {points:7, question:`设计一个有限状态机(Mealy型)，输入是一串0/1比特(逐位输入)，只要检测到出现<b>连续两个1</b>(即"11"这个子串，允许重叠检测，比如"111"要触发两次)，就在该时刻输出1，其余时刻输出0。(a) 画出/描述状态集合和状态转移表(状态、输入、下一状态、输出)。(b) 用你设计的状态机，trace输入串 <code>1 1 0 1 1 1</code>，写出每一步的当前状态和输出。`,
+        solution:`
+<p><b>(a) 状态设计：</b>只需2个状态就够了——<code>S0</code>(初始/上一个输入不是1)，<code>S1</code>(上一个输入是1，正在等待看下一位是否也是1)。</p>
+<pre>当前状态  输入  下一状态  输出
+  S0       0      S0       0
+  S0       1      S1       0
+  S1       0      S0       0
+  S1       1      S1       1   ← 检测到"11"，输出1（保持S1，允许重叠检测"111"）</pre>
+<p><b>(b) trace输入串 1 1 0 1 1 1（初始状态S0）：</b></p>
+<pre>输入  当前状态→下一状态  输出
+ 1      S0 → S1            0
+ 1      S1 → S1            1   ← 检测到第1处"11"
+ 0      S1 → S0            0
+ 1      S0 → S1            0
+ 1      S1 → S1            1   ← 检测到第2处"11"
+ 1      S1 → S1            1   ← 检测到第3处"11"(与前一个1重叠，"111"里有两个"11")</pre>
+<p>输出序列：0,1,0,0,1,1——一共检测到3次"11"（对应输入串中位置2-3、4-5、5-6的重叠"11"）。</p>`}
+      ]
+    },
+    {
+      id:"arch-5", title:"冯诺依曼架构", titleDe:"Von-Neumann-Architektur",
+      content:`
+        <p>冯诺依曼架构（Von-Neumann-Architektur，1945年由数学家冯·诺依曼提出）是现代绝大多数计算机的基本组织方式，核心思想是<b>"存储程序"（gespeichertes Programm）</b>：指令(程序代码)和数据以完全相同的方式，用二进制形式存放在<b>同一个</b>存储器中，CPU把指令当成"要读取的一种特殊数据"来处理。这跟更早期"用硬件接线固定程序逻辑"的方式相比是革命性的——想换程序，只需要把新的指令序列写入存储器，不需要重新接线。</p>
+        <h3 style="margin-top:18px;">主要组成部分</h3>
+        <ul>
+          <li><b>CPU</b>：由<b>运算器（ALU, Arithmetic Logic Unit）</b>负责实际执行算术/逻辑运算，和<b>控制器（CU, Control Unit）</b>负责解析指令、协调各部件工作、控制指令执行流程</li>
+          <li><b>存储器（Speicher/Memory）</b>：存放指令和数据，每个存储单元有唯一的地址</li>
+          <li><b>输入/输出设备（E/A-Geräte）</b>：键盘、显示器、硬盘等，负责计算机与外部世界交换数据</li>
+          <li><b>总线（Bus）</b>：连接以上各部件，用于传输数据、地址、控制信号，通常分地址总线、数据总线、控制总线</li>
+        </ul>
+        <h3 style="margin-top:18px;">取指-译码-执行循环</h3>
+        <p>CPU执行指令遵循固定的<b>Fetch-Decode-Execute-Zyklus</b>（不断重复的循环）：</p>
+        <ol style="padding-left:20px;margin:0 0 12px;">
+          <li><b>Fetch（取指）</b>：根据程序计数器PC中的地址，从存储器读出下一条指令</li>
+          <li><b>Decode（译码）</b>：控制单元解析这条指令的操作码，确定要做什么操作、操作数在哪里</li>
+          <li><b>Execute（执行）</b>：ALU或其他部件实际执行该操作（如加法、读写内存、跳转）</li>
+        </ol>
+        <p>每完成一条指令，PC通常自动加1指向下一条指令（除非是跳转指令，会直接把PC设为目标地址），然后重复上述循环——这个循环是CPU工作的最基本"心跳"。</p>
+        <h3 style="margin-top:18px;">冯诺依曼瓶颈</h3>
+        <p>由于指令和数据都存放在同一存储器、经由同一条总线在CPU与存储器间传输，这条通道的带宽就成为整体性能的天花板，称为<b>"冯诺依曼瓶颈"</b>——无论CPU本身运算能力多强，如果数据搬运的速度跟不上，CPU也只能等待（空转）。现代CPU通过多级缓存（下一节会讲）、指令流水线等技术缓解（而非彻底消除）这个瓶颈问题。</p>
+        <p>补充：与冯诺依曼架构相对的是<b>哈佛架构（Harvard-Architektur）</b>，指令和数据分开存储、各自有独立总线，可以同时读取指令和数据，一定程度上避免了瓶颈，常用于一些嵌入式系统/DSP芯片；但现代通用CPU大多是"改良的冯诺依曼架构"（比如指令缓存和数据缓存分离，但主存仍是统一的）。</p>
+      `,
+      examProblems:[
+        {points:6, question:`详细描述CPU执行一条指令 <code>ADD R1, R2, R3</code>（含义：把寄存器R2和R3的值相加，结果存入R1）时，完整的取指-译码-执行(Fetch-Decode-Execute)过程分别做了什么，并说明程序计数器PC在这个过程中如何变化。`,
+        solution:`
+<p><b>Fetch(取指)：</b>CPU根据程序计数器PC当前保存的地址，从存储器中读取该地址处的指令(即ADD R1,R2,R3对应的二进制编码)，加载到指令寄存器中。</p>
+<p><b>Decode(译码)：</b>控制单元(CU)解析这条指令的二进制编码，识别出操作码对应"加法"操作，并解析出三个操作数分别是寄存器R1(目的)、R2和R3(源)。</p>
+<p><b>Execute(执行)：</b>控制单元指挥ALU读取R2和R3中的值，执行加法运算，并把结果写回R1寄存器。</p>
+<p><b>PC的变化：</b>在取指阶段之后（通常紧跟着），PC会自动加1(或加上一条指令的字节长度)，指向存储器中下一条指令的地址，为下一次Fetch做准备——除非这条指令本身是跳转指令，那样PC会被直接设置为跳转目标地址，而不是简单+1。</p>`},
+        {points:5, question:`什么是"冯诺依曼瓶颈"？现代计算机通过哪些技术(至少写出两种)来缓解(不是彻底消除)这个问题？`,
+        solution:`
+<p><b>冯诺依曼瓶颈：</b>在冯诺依曼架构中，指令和数据存放在同一个存储器中，并通过同一条总线在CPU与存储器之间传输。这条总线的带宽是有限的，无论CPU本身的运算速度多快，数据/指令的搬运速度都会成为整体性能的瓶颈——CPU经常需要"等待"数据从存储器送达，造成算力的浪费。</p>
+<p><b>缓解技术(至少两种)：</b></p>
+<p>①<b>多级缓存(Cache)</b>：在CPU和主存之间加入速度更快、容量较小的缓存(L1/L2/L3)，利用程序的局部性原理，让大部分访问能在缓存这一级完成，减少直接访问慢速主存的次数。</p>
+<p>②<b>指令流水线(Pipelining)</b>：把取指-译码-执行等阶段重叠执行（当前指令在执行阶段时，下一条指令已经在译码，再下一条已经在取指），提高单位时间内处理的指令数，即使受限于总线带宽的等待时间也能部分被隐藏/重叠掉。</p>
+<p>（也可以提到指令缓存与数据缓存分离、更宽的总线位宽、预取(prefetching)等，只要言之有理均可。）</p>`}
+      ]
+    },
+    {
+      id:"arch-6", title:"汇编语言基础", titleDe:"Assembler Grundlagen",
+      content:`
+        <p>汇编语言（Assemblersprache）是机器指令（纯二进制编码，CPU能直接执行）的人类可读表示，与具体硬件架构紧密相关（不同CPU架构的汇编语法不同），一条汇编指令通常直接对应一条机器指令，汇编器（Assembler）负责把汇编代码翻译成二进制机器码。</p>
+        <h3 style="margin-top:0;">常见指令类别</h3>
+        <ul>
+          <li><b>数据传送</b>：<code>MOV 目的, 源</code>（在寄存器/内存间移动数据，比如 <code>MOV R1, R2</code> 把R2的值拷贝到R1）</li>
+          <li><b>算术运算</b>：<code>ADD, SUB, MUL, DIV</code>（加减乘除，操作数通常是寄存器）</li>
+          <li><b>逻辑运算</b>：<code>AND, OR, XOR, NOT</code>（按位逻辑运算）</li>
+          <li><b>跳转/分支</b>：<code>JMP</code>（无条件跳转到目标地址，直接修改PC）；<code>JE/JNE/JG/JL</code>（条件跳转，依据此前指令设置的标志位决定是否跳转，用于实现if/循环等控制结构）</li>
+          <li><b>栈操作</b>：<code>PUSH/POP</code>，把数据压入/弹出栈顶，用于函数调用时保存返回地址、传参和保存局部变量</li>
+        </ul>
+        <h3 style="margin-top:18px;">核心寄存器</h3>
+        <ul>
+          <li><b>PC/IP（程序计数器）</b>：始终指向下一条将要被取出执行的指令地址，每执行完一条指令自动+1（跳转指令会直接改写它）</li>
+          <li><b>SP（栈指针）</b>：指向当前栈顶的地址，PUSH使SP减小（栈通常向低地址增长）并写入数据，POP则相反</li>
+          <li><b>通用寄存器</b>：CPU内部速度最快的存储单元，用于临时存放正在参与运算的数据，比从内存读写快得多</li>
+        </ul>
+        <h3 style="margin-top:18px;">用汇编模拟高级语言的if和循环</h3>
+        <p>理解高级语言的if/循环是如何"翻译"成一系列跳转指令的，是这部分的重点：</p>
+        <pre>// 高级语言: if (a == b) { X } else { Y }
+    CMP R1, R2      ; 比较a和b，设置标志位
+    JNE ELSE        ; 如果不相等，跳到ELSE
+    ... X的代码 ...
+    JMP END
+ELSE:
+    ... Y的代码 ...
+END:
+
+// 高级语言: while (i < 10) { ... i++; }
+LOOP:
+    CMP R_i, 10
+    JGE END          ; 如果 i>=10，跳出循环
+    ... 循环体代码 ...
+    ADD R_i, 1        ; i++
+    JMP LOOP
+END:</pre>
+        <h3 style="margin-top:18px;">函数调用约定（calling convention）</h3>
+        <p>函数调用时需要有一套约定俗成的规则：参数如何传递（放在特定寄存器还是压栈）、返回地址如何保存（调用指令CALL通常自动把下一条指令地址压栈）、调用者/被调用者各自负责保存和恢复哪些寄存器现场。函数返回时用 <code>RET</code> 指令从栈顶弹出返回地址并跳转过去，这也是为什么PUSH/POP的顺序错乱会导致程序跳转到错误地址、直接崩溃。</p>
+      `,
+      examProblems:[
+        {points:6, question:`Trace以下伪汇编代码的执行过程，写出每次循环迭代后R1和R2的值，并给出最终R1的结果：
+<pre><code>MOV R1, 0
+MOV R2, 1
+LOOP:
+    CMP R2, 5
+    JG END
+    ADD R1, R2
+    ADD R2, 1
+    JMP LOOP
+END:</code></pre>`,
+        solution:`
+<pre>初始: R1=0, R2=1
+
+第1次: R2(1)<=5, 不跳转 → R1=0+1=1, R2=1+1=2
+第2次: R2(2)<=5, 不跳转 → R1=1+2=3, R2=2+1=3
+第3次: R2(3)<=5, 不跳转 → R1=3+3=6, R2=3+1=4
+第4次: R2(4)<=5, 不跳转 → R1=6+4=10, R2=4+1=5
+第5次: R2(5)<=5, 不跳转 → R1=10+5=15, R2=5+1=6
+第6次: R2(6)>5, JG跳转到END, 循环结束</pre>
+<p><b>最终 R1 = 15。</b>这段代码本质上是用循环实现了 <code>sum(1到5) = 1+2+3+4+5 = 15</code>，R2充当循环变量(从1数到5)，R1是累加器。</p>`},
+        {points:5, question:`把以下Java代码翻译成伪汇编代码（假设a已存入R1，b已存入R2，结果max存入R3；可用指令：MOV, CMP, JMP, JG/JL/JE/JNE, ADD, SUB）：
+<pre><code>int max;
+if (a > b) {
+    max = a;
+} else {
+    max = b;
+}</code></pre>`,
+        solution:`
+<pre>    CMP R1, R2        ; 比较a和b
+    JG  A_GROESSER     ; 如果 a > b，跳转到A_GROESSER分支
+    MOV R3, R2         ; 否则(a<=b): max = b
+    JMP END
+A_GROESSER:
+    MOV R3, R1         ; max = a
+END:</code></pre>
+<p>翻译思路：高级语言的if-else在汇编层面总是转换成"比较+条件跳转+两段互斥代码块"的结构：先CMP设置标志位，用JG根据标志位决定是否跳过else分支去执行if分支，两个分支各自处理完之后都要跳转/落到同一个END标签汇合，避免else分支的代码在if分支执行完后被误继续执行。</p>`}
+      ]
+    },
+    {
+      id:"arch-7", title:"存储器层次", titleDe:"Speicherhierarchie & Cache",
+      content:`
+        <p>存储器层次结构（Speicherhierarchie）是解决"又快又大又便宜"这个不可能三角的工程方案：把多种不同特性的存储器分层组合，按"速度快/容量小/成本高"到"速度慢/容量大/成本低"排列：</p>
+        <pre>寄存器(Register) → 高速缓存(Cache: L1→L2→L3) → 主存(RAM) → 外存(硬盘/SSD)
+   最快/最小/最贵                                        最慢/最大/最便宜
+   ~1个时钟周期    ~几个周期(L1)   ~上百周期        ~百万级周期</pre>
+        <p>整个层次结构的设计思想是：把当前最可能被用到的数据，尽量放在离CPU最近、速度最快的那一层，从而让程序"感觉上"既拥有大容量存储器的空间，又拥有快速存储器的速度——这依赖于程序访问数据的模式并不是完全随机的。</p>
+        <h3 style="margin-top:18px;">局部性原理（Lokalitätsprinzip）</h3>
+        <p>缓存（Cache）之所以有效，是因为真实程序的内存访问模式满足<b>局部性原理</b>：</p>
+        <ul>
+          <li><b>时间局部性（zeitliche Lokalität）</b>：最近被访问过的数据，在不久的将来很可能被再次访问——比如循环体里反复用到的同一个变量。</li>
+          <li><b>空间局部性（räumliche Lokalität）</b>：某个地址被访问后，它<b>邻近</b>的地址很可能很快也被访问——比如顺序遍历数组，访问了a[0]之后接着就会访问a[1]、a[2]。正因为如此，缓存不是按单个字节加载，而是按"缓存行（cache line，通常64字节）"整块加载，一次性把附近的数据也搬进缓存。</li>
+        </ul>
+        <h3 style="margin-top:18px;">缓存命中与缺失</h3>
+        <p><b>缓存命中（Cache Hit）</b>：CPU需要的数据恰好已经在缓存中，可以直接快速读取。<b>缓存缺失（Cache Miss）</b>：数据不在缓存中，必须访问更慢的下一级存储器（如主存），并顺便把这块数据也加载进缓存（为将来的访问做准备）——缺失的代价可能是命中的几十到上百倍。</p>
+        <p>平均访问时间可以近似估算为：<code>平均时间 = 命中率×缓存访问时间 + 缺失率×(缓存访问时间+下一级访问时间)</code>。这也是为什么程序的"缓存友好性"（比如是否按顺序访问数组、是否重复利用同一批数据）会显著影响实际运行速度——即使算法复杂度完全相同，访问模式不同也可能导致数量级的速度差异。</p>
+        <h3 style="margin-top:18px;">为什么要分多级缓存(L1/L2/L3)</h3>
+        <p>单纯用一块又大又快的缓存在物理上很难实现（越大的存储器，电信号传输和查找的延迟越高），所以现实中折中方案是分级：<b>L1</b>最靠近CPU核心，容量最小（几十KB）但速度最快；<b>L2</b>容量更大（几百KB到几MB）速度稍慢；<b>L3</b>容量最大（几MB到几十MB，通常多核共享）速度相对最慢，但依然比主存快得多。这种设计在"速度"和"容量/成本"之间做出了合理的工程权衡。</p>
+      `,
+      examProblems:[
+        {points:6, question:`某系统的缓存访问时间为1ns，命中率为95%，缓存缺失时需要额外访问主存耗时50ns(缺失惩罚)。(a) 用公式 <code>AMAT = 命中时间 + 缺失率 × 缺失惩罚</code> 计算平均访存时间(AMAT)。(b) 如果通过优化把命中率提升到99%，AMAT变为多少？提升了百分之多少？`,
+        solution:`
+<p><b>(a)</b> 缺失率 = 1 − 95% = 5% = 0.05</p>
+<pre>AMAT = 1ns + 0.05 × 50ns = 1ns + 2.5ns = 3.5ns</pre>
+<p><b>(b)</b> 缺失率 = 1 − 99% = 1% = 0.01</p>
+<pre>AMAT = 1ns + 0.01 × 50ns = 1ns + 0.5ns = 1.5ns</pre>
+<p>提升幅度：从3.5ns降到1.5ns，降低了 <code>(3.5-1.5)/3.5 ≈ 57%</code>。这说明命中率哪怕只提升几个百分点，对平均访存时间的影响也非常显著——因为缺失惩罚(50ns)远大于命中时间(1ns)，缺失率的微小变化会被这个巨大倍数放大。</p>`},
+        {points:5, question:`Java中 <code>int[][] matrix = new int[1000][1000];</code> 在内存中是按"行优先(row-major)"存储的，即同一行内的元素(matrix[i][0]到matrix[i][999])在内存中是连续的。比较以下两种遍历方式，哪种缓存命中率更高？为什么？
+<pre><code>// 方式A
+for (int i = 0; i < 1000; i++)
+    for (int j = 0; j < 1000; j++)
+        sum += matrix[i][j];
+
+// 方式B
+for (int j = 0; j < 1000; j++)
+    for (int i = 0; i < 1000; i++)
+        sum += matrix[i][j];</code></pre>`,
+        solution:`
+<p><b>方式A的缓存命中率更高。</b></p>
+<p>方式A内层循环变化的是j（i固定），每次访问的是matrix[i][j]、matrix[i][j+1]……由于同一行数据在内存中连续存放，这些访问的地址紧挨着，完全符合<b>空间局部性</b>——当第一次访问触发缓存缺失、把整个缓存行(通常64字节，能装下16个int)加载进缓存后，紧接着的15次访问大概率都能直接命中缓存。</p>
+<p>方式B内层循环变化的是i（j固定），每次访问matrix[0][j]、matrix[1][j]……这些元素在内存中相隔很远(每行1000个int=4000字节)，几乎每一次访问都会落在不同的缓存行上，导致几乎每次都缓存缺失。</p>
+<p>这道题说明：两种写法在<b>算法复杂度</b>上完全等价(都是O(n²)，访问同样的元素、做同样的加法)，但由于内存访问模式不同，实际运行速度可能相差数倍甚至数十倍——这正是"缓存友好性"在真实编程中的意义，也是为什么理解存储器层次结构对写高效代码很重要。</p>`}
+      ]
+    }
+  ]
+}
+];
+
+/* ========================= 状态管理 ========================= */
+const STORAGE_KEY = "tum_gop_progress_v2";
+let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+// progress[topicId] = { done: bool, drafts: {probIdx: text}, revealed: {probIdx: bool}, assess: {probIdx: 'master'|'review'} }
+
+function saveProgress(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+function getTopicProgress(topicId){
+  if(!progress[topicId]) progress[topicId] = { done:false, drafts:{}, revealed:{}, assess:{} };
+  if(!progress[topicId].drafts) progress[topicId].drafts = {};
+  if(!progress[topicId].revealed) progress[topicId].revealed = {};
+  if(!progress[topicId].assess) progress[topicId].assess = {};
+  return progress[topicId];
+}
+
+let currentSubjectId = SUBJECTS[0].id;
+let currentTopicId = null;
+let openSubjects = { [SUBJECTS[0].id]: true };
+
+/* ========================= 渲染：侧边栏 ========================= */
+function totalTopicsCount(){
+  return SUBJECTS.reduce((s,subj)=>s+subj.topics.length,0);
+}
+function doneTopicsCount(subj){
+  return subj.topics.filter(t=>getTopicProgress(t.id).done).length;
+}
+function totalDoneCount(){
+  return SUBJECTS.reduce((s,subj)=>s+doneTopicsCount(subj),0);
+}
+
+function renderSidebar(){
+  const list = document.getElementById("subjectList");
+  list.innerHTML = "";
+  SUBJECTS.forEach(subj=>{
+    const done = doneTopicsCount(subj);
+    const pct = Math.round(done/subj.topics.length*100);
+
+    const group = document.createElement("div");
+    group.className = "subject-group";
+
+    const header = document.createElement("div");
+    header.className = "subject-header" + (currentSubjectId===subj.id ? " active":"");
+    header.innerHTML = `<span>${subj.name}</span><span class="subject-progress-mini">${done}/${subj.topics.length}</span>`;
+    header.onclick = ()=>{
+      openSubjects[subj.id] = !openSubjects[subj.id];
+      currentSubjectId = subj.id;
+      renderSidebar();
+    };
+    group.appendChild(header);
+
+    const topicList = document.createElement("div");
+    topicList.className = "topic-list" + (openSubjects[subj.id] ? " open":"");
+    subj.topics.forEach(t=>{
+      const tp = getTopicProgress(t.id);
+      const item = document.createElement("div");
+      item.className = "topic-item" + (currentTopicId===t.id ? " current":"");
+      item.innerHTML = `<span class="check ${tp.done?'done':''}">${tp.done?'✓':''}</span><span>${t.title}</span>`;
+      item.onclick = ()=>{
+        currentSubjectId = subj.id;
+        currentTopicId = t.id;
+        renderSidebar();
+        renderMain();
+        window.scrollTo(0,0);
+      };
+      topicList.appendChild(item);
+    });
+    group.appendChild(topicList);
+    list.appendChild(group);
+  });
+
+  const totalDone = totalDoneCount();
+  const totalAll = totalTopicsCount();
+  const overallPct = Math.round(totalDone/totalAll*100);
+  document.getElementById("overallPct").textContent = overallPct + "% (" + totalDone + "/" + totalAll + ")";
+  document.getElementById("overallBar").style.width = overallPct + "%";
+}
+
+/* ========================= 渲染：主内容 ========================= */
+function findTopic(topicId){
+  for(const subj of SUBJECTS){
+    const t = subj.topics.find(x=>x.id===topicId);
+    if(t) return {subj, topic:t};
+  }
+  return null;
+}
+
+function renderMain(){
+  const main = document.getElementById("main");
+  if(!currentTopicId){
+    main.innerHTML = `
+      <div class="welcome">
+        <h2>欢迎开始 GOP 系统学习 👋</h2>
+        <p style="color:var(--text-light);max-width:520px;margin:12px auto;">
+          从左侧选择一门课程展开知识点列表，按顺序学习。每个知识点包含讲解和练习题，
+          做完练习后点击"标记为已完成"，进度会自动保存在本机浏览器中。
+        </p>
+      </div>`;
+    return;
+  }
+  const {subj, topic} = findTopic(currentTopicId);
+  const tp = getTopicProgress(topic.id);
+  const subjTopics = subj.topics;
+  const idx = subjTopics.findIndex(t=>t.id===topic.id);
+  const prevTopic = idx>0 ? subjTopics[idx-1] : null;
+  const nextTopic = idx<subjTopics.length-1 ? subjTopics[idx+1] : null;
+
+  let html = `
+    <div class="subj-badge">${subj.name} · ${subj.nameDe}</div>
+    <div class="topic-title">${topic.title}</div>
+    <div class="topic-title-de">${topic.titleDe}</div>
+    <div class="card">
+      <h3>知识讲解</h3>
+      ${topic.content}
+    </div>
+    <h3 style="color:var(--tum-blue-dark);margin-bottom:4px;">真题风格练习</h3>
+    <p style="color:var(--text-light);font-size:13px;margin:0 0 12px;">仿TUM考试大题格式：先自己在下方写出完整解题过程/代码/证明，再点"显示参考解答"对照检查，最后自我评估是否掌握。</p>
+  `;
+
+  topic.examProblems.forEach((p, pi)=>{
+    const draft = tp.drafts[pi] || "";
+    const revealed = !!tp.revealed[pi];
+    const assess = tp.assess[pi];
+    html += `<div class="quiz-card" data-pi="${pi}">
+      <div class="quiz-head">
+        <div class="quiz-q"><span class="quiz-num">Aufgabe ${pi+1}.</span>${p.question}</div>
+        <span class="points-badge">${p.points}P</span>
+      </div>
+      <textarea class="answer-area" placeholder="在这里写出你的解题过程/代码/证明..." oninput="saveDraft('${topic.id}',${pi},this.value)">${draft}</textarea>
+      <div class="quiz-actions">
+        <button class="btn secondary" onclick="toggleSolution('${topic.id}',${pi})">${revealed ? '收起参考解答' : '显示参考解答'}</button>
+        <div class="assess-btns">
+          <button class="assess-btn master ${assess==='master'?'active':''}" onclick="setAssess('${topic.id}',${pi},'master')">✓ 会做</button>
+          <button class="assess-btn review ${assess==='review'?'active':''}" onclick="setAssess('${topic.id}',${pi},'review')">✗ 还需练习</button>
+        </div>
+      </div>
+      <div class="solution-box ${revealed?'show':''}">
+        <div class="sol-label">参考解答</div>
+        ${p.solution}
+      </div>
+    </div>`;
+  });
+
+  const assessedCount = Object.keys(tp.assess).length;
+  const masterCount = Object.values(tp.assess).filter(a=>a==='master').length;
+
+  html += `
+    <div class="mark-done-row">
+      <div class="quiz-score">已评估 ${assessedCount}/${topic.examProblems.length} 题，会做 ${masterCount} 题</div>
+      <button class="btn" onclick="markDone('${topic.id}')">${tp.done ? '✓ 已标记完成' : '标记为已完成'}</button>
+    </div>
+    <div class="footer-nav">
+      <button class="btn secondary" ${prevTopic?'':'disabled'} onclick="${prevTopic?`goTopic('${prevTopic.id}')`:''}">← 上一节${prevTopic?': '+prevTopic.title:''}</button>
+      <button class="btn secondary" ${nextTopic?'':'disabled'} onclick="${nextTopic?`goTopic('${nextTopic.id}')`:''}">下一节${nextTopic?': '+nextTopic.title:''} →</button>
+    </div>
+  `;
+
+  main.innerHTML = html;
+}
+
+function goTopic(topicId){
+  currentTopicId = topicId;
+  const {subj} = findTopic(topicId);
+  currentSubjectId = subj.id;
+  openSubjects[subj.id] = true;
+  renderSidebar();
+  renderMain();
+  window.scrollTo(0,0);
+}
+
+function saveDraft(topicId, pi, text){
+  const tp = getTopicProgress(topicId);
+  tp.drafts[pi] = text;
+  saveProgress();
+  // no re-render here to avoid losing textarea focus/cursor while typing
+}
+
+function toggleSolution(topicId, pi){
+  const tp = getTopicProgress(topicId);
+  tp.revealed[pi] = !tp.revealed[pi];
+  saveProgress();
+  renderMain();
+}
+
+function setAssess(topicId, pi, value){
+  const tp = getTopicProgress(topicId);
+  tp.assess[pi] = (tp.assess[pi] === value) ? undefined : value;
+  if(tp.assess[pi] === undefined) delete tp.assess[pi];
+  saveProgress();
+  renderMain();
+}
+
+function markDone(topicId){
+  const tp = getTopicProgress(topicId);
+  tp.done = true;
+  saveProgress();
+  renderSidebar();
+  renderMain();
+}
+
+/* ========================= 初始化 ========================= */
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
